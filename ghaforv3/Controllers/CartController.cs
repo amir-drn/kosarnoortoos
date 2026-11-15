@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Linq;
 using System.Web.Mvc;
+using Ghaforv3.Helpers;
 using Ghaforv3.Models;
 using Ghaforv3.Security;
 
@@ -69,11 +70,13 @@ namespace Ghaforv3.Controllers
             return Json(new { ok = true, count = cart.Count, message });
         }
 
+        // فرم معمولی: ریدایرکت به سبد  |  AJAX (ajax-site.js): JSON با وضعیت تازهٔ سبد
         [HttpPost, ValidateAntiForgeryToken]
         public ActionResult Update(int line, int qty)
         {
             var cart = CartStore.Get(Session);
             var item = cart.Items.FirstOrDefault(i => i.LineId == line);
+            string message = null;
             if (item != null)
             {
                 if (qty <= 0) cart.Items.Remove(item);
@@ -83,10 +86,15 @@ namespace Ghaforv3.Controllers
                     int stock = db.Products.Where(p => p.Id == pid && p.IsActive).Select(p => p.Stock).FirstOrDefault();
                     int others = cart.Items.Where(i => i.ProductId == pid && !ReferenceEquals(i, item)).Sum(i => i.Quantity);
                     int room = Math.Min(MaxPerLine, stock - others);
-                    if (room <= 0) cart.Items.Remove(item);                       // دیگر موجود نیست
-                    else item.Quantity = Math.Min(qty, room);
+                    if (room <= 0) { cart.Items.Remove(item); message = "این کالا دیگر موجود نیست"; }   // دیگر موجود نیست
+                    else
+                    {
+                        if (qty > room) message = "حداکثر تعداد قابل سفارش این کالا " + Fa.Num(room) + " عدد است";
+                        item.Quantity = Math.Min(qty, room);
+                    }
                 }
             }
+            if (Request.IsAjaxRequest()) return CartJson(cart, line, message);
             return RedirectToAction("Index");
         }
 
@@ -95,7 +103,32 @@ namespace Ghaforv3.Controllers
         {
             var cart = CartStore.Get(Session);
             cart.Items.RemoveAll(i => i.LineId == line);
+            if (Request.IsAjaxRequest()) return CartJson(cart, line, "از سبد خرید حذف شد");
             return RedirectToAction("Index");
+        }
+
+        // وضعیت تازهٔ سبد؛ رشته‌ها همان‌طور که باید نمایش داده شوند (رقم فارسی و جداکنندهٔ هزارگان) آماده می‌شوند
+        private ActionResult CartJson(Cart cart, int line, string message)
+        {
+            var item = cart.Items.FirstOrDefault(i => i.LineId == line);
+            decimal subtotal = cart.Total;
+            decimal ship = Site.Shipping(subtotal);
+            bool needHint = Site.FreeShippingFrom > 0 && subtotal < Site.FreeShippingFrom && Site.ShippingFee > 0;
+            return Json(new
+            {
+                ok = true,
+                message,
+                count = cart.Count,
+                countText = Fa.Num(cart.Count),
+                lines = cart.Items.Count,
+                qty = item == null ? 0 : item.Quantity,
+                qtyText = item == null ? "" : Fa.Num(item.Quantity),
+                lineTotal = item == null ? "" : Fa.Money(item.Total),
+                subtotal = Fa.Money(subtotal) + " تومان",
+                shipping = ship == 0 ? "رایگان" : Fa.Money(ship) + " تومان",
+                total = Fa.Money(subtotal + ship) + " تومان",
+                hint = needHint ? "با " + Fa.Money(Site.FreeShippingFrom - subtotal) + " تومان خرید بیشتر، ارسال رایگان می‌شود." : null
+            });
         }
 
         // عدد روی آیکن سبد؛ داخل Layout با Html.Action صدا زده می‌شود

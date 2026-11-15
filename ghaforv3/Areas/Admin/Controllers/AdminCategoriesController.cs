@@ -75,8 +75,7 @@ namespace Ghaforv3.Areas.Admin.Controllers
             db.SaveChanges();
             ImageUpload.Delete(Server, old);       // اگر ایموجی بود چیزی پاک نمی‌شود
             System.Web.HttpRuntime.Cache.Remove(Ghaforv3.Controllers.HomeController.CatsCacheKey);
-            TempData["ok"] = "آیکن دسته حذف شد";
-            return RedirectToAction("Edit", new { id });
+            return this.Reply(true, "آیکن دسته حذف شد", RedirectToAction("Edit", new { id }));
         }
 
         [HttpPost, ValidateAntiForgeryToken]
@@ -84,14 +83,13 @@ namespace Ghaforv3.Areas.Admin.Controllers
         {
             var c = db.Categories.Find(id);
             if (c == null) return HttpNotFound();
-            if (db.Products.Any(p => p.CategoryId == id)) { TempData["err"] = "این دسته محصول دارد و حذف نمی‌شود."; return RedirectToAction("Index"); }
-            if (db.Categories.Any(x => x.ParentId == id)) { TempData["err"] = "این دسته زیردسته دارد و حذف نمی‌شود."; return RedirectToAction("Index"); }
+            if (db.Products.Any(p => p.CategoryId == id)) return this.Reply(false, "این دسته محصول دارد و حذف نمی‌شود.", RedirectToAction("Index"));
+            if (db.Categories.Any(x => x.ParentId == id)) return this.Reply(false, "این دسته زیردسته دارد و حذف نمی‌شود.", RedirectToAction("Index"));
             db.Categories.Remove(c);
             db.SaveChanges();
             ImageUpload.Delete(Server, c.Icon);
             System.Web.HttpRuntime.Cache.Remove(Ghaforv3.Controllers.HomeController.CatsCacheKey);
-            TempData["ok"] = "دسته حذف شد";
-            return RedirectToAction("Index");
+            return this.Reply(true, "دسته حذف شد", RedirectToAction("Index"));
         }
 
         private CategoryFormVm Fill(CategoryFormVm m)

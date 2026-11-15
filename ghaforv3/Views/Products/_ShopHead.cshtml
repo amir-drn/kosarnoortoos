@@ -1,0 +1,3 @@
+﻿@model Ghaforv3.Models.ProductListViewModel
+<h1>@(Model.CategoryTitle ?? "همهٔ محصولات")</h1>
+<small class="muted">@Fa.Num(Model.TotalCount) محصول@(string.IsNullOrWhiteSpace(Model.Q) ? "" : " برای «" + Model.Q + "»")</small>

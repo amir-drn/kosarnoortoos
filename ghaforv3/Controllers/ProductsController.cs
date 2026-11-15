@@ -68,6 +68,9 @@ namespace Ghaforv3.Controllers
                 MinPrice = min, MaxPrice = max, InStock = instock,
                 Q = q, Sort = sort, Page = page, TotalPages = totalPages, TotalCount = total
             };
+
+            // درخواست AJAX (ajax-site.js هنگام فیلتر/مرتب‌سازی/صفحه‌بندی): فقط بخش‌های عوض‌شده، نه کل صفحه
+            if (Request.IsAjaxRequest()) return PartialView("_ShopAjax", vm);
             return View(vm);
         }
 

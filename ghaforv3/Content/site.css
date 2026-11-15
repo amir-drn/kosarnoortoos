@@ -423,3 +423,9 @@ a.ord:hover{transform:translateY(-2px);box-shadow:0 10px 24px #0000001a}
 .price-lg.priced del{display:none}
 .price-lg b{transition:color .3s}
 .price-lg.priced b{color:#b45309}
+
+/* ===== AJAX (ajax-core.js / ajax-site.js) ===== */
+.toast.err{background:#991b1b}
+.is-busy{opacity:.55;pointer-events:none}
+.gh-out{opacity:0;transform:scale(.96);transition:opacity .25s,transform .25s}
+.shop-loading #shopMain{opacity:.45;pointer-events:none;transition:opacity .15s}

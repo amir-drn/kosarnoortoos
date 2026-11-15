@@ -13,16 +13,20 @@
     </div>
 </div>
 
-@using (Html.BeginForm("ImportUpload", "AdminProducts", FormMethod.Post, new { @class = "a-form", enctype = "multipart/form-data" }))
+@using (Html.BeginForm("ImportUpload", "AdminProducts", FormMethod.Post, new { @class = "a-form", enctype = "multipart/form-data", data_import = "1" }))
 {
     @Html.AntiForgeryToken()
     <div class="f">
         <label>فایل اکسل (xlsx) یا CSV — حداکثر ۴ مگابایت و ۲۰۰۰ ردیف</label>
-        <input type="file" name="file" accept=".xlsx,.csv" required />
+        <input type="file" name="file" accept=".xlsx,.csv" data-max-mb="4" required />
     </div>
+    <progress class="a-prog" id="importBar" max="100" value="0" hidden></progress>
     <button class="a-btn" type="submit">بارگذاری و پیش‌نمایش</button>
     <a class="a-btn ghost" href="@Url.Action("Index", "AdminProducts")">بازگشت</a>
 }
+
+@* پیش‌نمایش و نتیجه اینجا (بدون بارگذاری دوبارهٔ صفحه) نمایش داده می‌شود *@
+<div id="importResult" aria-live="polite"></div>
 
 <div class="a-card">
     <h2 class="a-h">ستون‌ها</h2>

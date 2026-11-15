@@ -26,7 +26,7 @@
             <div class="acts">
                 <a class="a-btn sm" href="@Url.Action("Edit", "AdminProducts", new { id = p.Id })">ویرایش</a>
                 <a class="a-btn sm ghost" href="@Url.Action("Images", "AdminProducts", new { id = p.Id })">گالری</a>
-                @using (Html.BeginForm("Delete", "AdminProducts", new { id = p.Id }, FormMethod.Post, new { data_confirm = "این محصول حذف شود؟" }))
+                @using (Html.BeginForm("Delete", "AdminProducts", new { id = p.Id }, FormMethod.Post, new { data_confirm = "این محصول حذف شود؟", data_ajax = "1", data_refresh = "1", data_remove = ".a-item" }))
                 {
                     @Html.AntiForgeryToken()
                     <button class="a-btn sm danger" type="submit">حذف</button>

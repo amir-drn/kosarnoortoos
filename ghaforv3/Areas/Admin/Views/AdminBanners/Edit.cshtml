@@ -17,7 +17,7 @@
         <input type="file" name="image" accept="image/jpeg,image/png,image/webp" />
         @if (Model.Id != 0 && !string.IsNullOrEmpty(Model.ImageUrl))
         {
-            <button class="a-btn sm danger" type="submit" formaction="@Url.Action("RemoveImage", "AdminBanners")" formnovalidate data-confirm="عکس این بنر حذف شود؟">🗑 حذف عکس بنر</button>
+            <button class="a-btn sm danger" type="submit" formaction="@Url.Action("RemoveImage", "AdminBanners")" formnovalidate data-confirm="عکس این بنر حذف شود؟" data-ajax data-fields="Id" data-remove=".a-preview,this">🗑 حذف عکس بنر</button>
         }
         <small class="muted">پیشنهاد: عرض ۱۶۰۰ پیکسل به بالا، سبک و بدون متن روی عکس. بدون عکس، لامپ متحرک نمایش داده می‌شود.</small>
     </div>

@@ -83,3 +83,12 @@ body.admin .a-btn:focus-visible,body.admin a:focus-visible,body.admin button:foc
 .a-plain{display:block}
 .a-pick{display:flex;align-items:center;gap:6px;font-size:.78rem;cursor:pointer}
 .a-pick input{accent-color:var(--brand)}
+
+/* ===== AJAX (ajax-core.js / ajax-admin.js) ===== */
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,40px);background:var(--dark);color:#fff;padding:10px 18px;border-radius:14px;font-size:.85rem;opacity:0;transition:opacity .3s,transform .35s;z-index:30;pointer-events:none;max-width:90vw}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.err{background:#991b1b}
+.is-busy{opacity:.55;pointer-events:none}
+.gh-out{opacity:0;transform:scale(.96);transition:opacity .25s,transform .25s}
+.a-prog{display:block;width:100%;height:10px;margin:8px 0}
+.a-main[aria-busy="true"]{cursor:progress}
