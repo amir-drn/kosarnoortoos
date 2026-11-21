@@ -26,7 +26,7 @@ namespace Ghaforv3.Helpers
 
         // سفارش را از روی سبد می‌سازد. قیمت‌ها همیشه از دیتابیس خوانده می‌شود، نه از سبد/مرورگر.
         // موفق: null و order پر می‌شود؛ ناموفق: متن خطا
-        public static string Create(Ghaforv3Db db, int userId, int addressId, IEnumerable<CartItem> cart, out Order order)
+        public static string Create(Ghaforv3Db db, int userId, int addressId, IEnumerable<CartItem> cart, byte shipMode, string carrier, string shipNote, out Order order)
         {
             order = null;
             var lines = cart.ToList();
@@ -55,10 +55,14 @@ namespace Ghaforv3.Helpers
                     subtotal += unit * qty;
                 }
 
+                // نوع و هزینهٔ ارسال همیشه در سرور از روی تنظیمات و مبلغ سفارش حساب می‌شود
+                var mode = Site.ResolveMode(subtotal, shipMode);
+                var shipCost = Site.ShippingCost(subtotal, mode);
                 var o = new Order
                 {
                     UserId = userId, AddressId = addressId, Status = Pending,
-                    TotalAmount = subtotal + Site.Shipping(subtotal), CreatedAt = DateTime.Now
+                    TotalAmount = subtotal + shipCost, CreatedAt = DateTime.Now,
+                    ShippingMode = mode, ShippingCost = shipCost, Carrier = carrier, ShippingNote = shipNote
                 };
                 foreach (var it in items) o.OrderItems.Add(it);
                 db.Orders.Add(o);
@@ -108,6 +112,35 @@ namespace Ghaforv3.Helpers
                 tx.Commit();
             }
             return true;
+        }
+
+        // لینک رهگیری آنلاین؛ فقط برای شرکت‌هایی که آدرس رهگیری ثابت دارند (پست)، وگرنه null
+        public static string TrackingUrl(string carrier, string code)
+        {
+            if (string.IsNullOrWhiteSpace(carrier) || string.IsNullOrWhiteSpace(code)) return null;
+            if (carrier.Contains("پست")) return "https://tracking.post.ir/?id=" + Uri.EscapeDataString(code);
+            return null;
+        }
+
+        // مجموع مبلغ پرداخت‌های موفق سفارش (Payments باید لود شده باشد)
+        public static decimal PaidAmount(Order o)
+        {
+            return o.Payments == null ? 0 : o.Payments.Where(p => p.IsSuccess).Sum(p => p.Amount);
+        }
+
+        // مبلغی که هنوز باید به مشتری برگردد: فقط برای سفارش لغوشده؛ پرداخت موفق منهای عودت‌های ثبت‌شده
+        public static decimal RefundDue(Order o)
+        {
+            if (o.Status != Canceled) return 0;
+            return Math.Max(0, PaidAmount(o) - (o.RefundedAmount ?? 0));
+        }
+
+        // کوئری سفارش‌های لغوشده‌ای که هنوز عودت کامل نشده‌اند (برای لیست و داشبورد)
+        public static IQueryable<Order> NeedingRefund(IQueryable<Order> q)
+        {
+            return q.Where(o => o.Status == Canceled
+                && o.Payments.Any(p => p.IsSuccess)
+                && (o.RefundedAmount ?? 0) < (o.Payments.Where(p => p.IsSuccess).Sum(p => (decimal?)p.Amount) ?? 0));
         }
 
         // تغییر وضعیت توسط مدیر؛ پیام خطا یا null

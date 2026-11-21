@@ -8,10 +8,18 @@ namespace Ghaforv3.Helpers
     // تنظیمات فروشگاه از appSettings در Web.config
     public static class Site
     {
+        // اول تنظیمات پنل مدیریت (دیتابیس)، بعد Web.config، بعد مقدار پیش‌فرض
         private static string S(string key, string fallback)
         {
+            var dbv = ShopSettings.Get(key);
+            if (!string.IsNullOrWhiteSpace(dbv)) return dbv.Trim();
             var v = ConfigurationManager.AppSettings[key];
             return string.IsNullOrWhiteSpace(v) ? fallback : v.Trim();
+        }
+        private static bool B(string key, bool fallback)
+        {
+            var v = S(key, fallback ? "1" : "0");
+            return v == "1" || v.Equals("true", StringComparison.OrdinalIgnoreCase);
         }
         private static decimal D(string key, decimal fallback)
         {
@@ -34,12 +42,47 @@ namespace Ghaforv3.Helpers
         public static string Gateway { get { return S("PaymentGateway", "Demo"); } }          // Demo | ZarinPal
         public static string ZarinPalMerchant { get { return S("ZarinPalMerchantId", ""); } }
 
-        public static decimal Shipping(decimal subtotal)
+        // ---------- ارسال: پیش‌کرایه / پس‌کرایه / رایگان ----------
+        public const byte ModePrepaid = 0, ModePostpaid = 1, ModeFree = 2;
+
+        public static bool PrepayEnabled { get { return B("ShippingPrepay", true); } }
+        public static bool PostpayEnabled { get { return B("ShippingPostpay", true); } }
+        public static string ShippingInfo
         {
-            var fee = ShippingFee;
-            if (fee <= 0) return 0;
-            var free = FreeShippingFrom;
-            return (free > 0 && subtotal >= free) ? 0 : fee;
+            get { return S("ShippingInfo", "بسته با روشی که انتخاب می‌کنی ارسال می‌شود. در پس‌کرایه، هزینهٔ ارسال را هنگام تحویل مستقیماً به شرکت حمل می‌پردازی."); }
+        }
+
+        // شرکت‌های حمل قابل انتخاب (در تنظیمات با ویرگول، | یا خط جدید جدا می‌شوند)
+        public static System.Collections.Generic.List<string> Carriers
+        {
+            get { return Ghaforv3.Models.ProductOptions.Parse(S("ShippingCarriers", "پست، پست پیشتاز، تیپاکس، ماهکس، چاپار، باربری اتوبوس")); }
+        }
+
+        // از این مبلغ به بالا ارسال رایگان است (۰ = غیرفعال)
+        public static bool IsFreeShipping(decimal subtotal) { var f = FreeShippingFrom; return f > 0 && subtotal >= f; }
+
+        // حالت معتبر ارسال را برمی‌گرداند؛ ورودی مشتری هیچ‌وقت مستقیم اعتماد نمی‌شود
+        public static byte ResolveMode(decimal subtotal, byte requested)
+        {
+            if (IsFreeShipping(subtotal)) return ModeFree;
+            if (requested == ModePostpaid && PostpayEnabled) return ModePostpaid;
+            if (requested == ModePrepaid && PrepayEnabled) return ModePrepaid;
+            return PrepayEnabled ? ModePrepaid : ModePostpaid;
+        }
+
+        // هزینهٔ ارسالی که به مبلغ سفارش اضافه می‌شود (پس‌کرایه و رایگان: صفر)
+        public static decimal ShippingCost(decimal subtotal, byte mode)
+        {
+            return ResolveMode(subtotal, mode) == ModePrepaid ? Math.Max(0, ShippingFee) : 0;
+        }
+
+        public static decimal Shipping(decimal subtotal) { return ShippingCost(subtotal, ModePrepaid); }
+
+        public static string ModeLabel(byte? mode)
+        {
+            if (mode == ModePostpaid) return "پس‌کرایه (پرداخت هنگام تحویل به شرکت حمل)";
+            if (mode == ModeFree) return "ارسال رایگان";
+            return "پیش‌کرایه (همراه مبلغ سفارش)";
         }
 
         // فقط «دامنه» (بدون مسیر)؛ برای آدرس بازگشت درگاه پرداخت

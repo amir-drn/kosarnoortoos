@@ -143,7 +143,6 @@
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
-    <Compile Include="Helpers\DisplayHelpers.cs" />
     <Compile Include="Helpers\ImageHelper.cs" />
     <Compile Include="Helpers\ImageUpload.cs" />
     <Compile Include="Models\AccountViewModels.cs" />
@@ -185,11 +184,14 @@
     <Compile Include="Areas\Admin\Controllers\AdminBrandsController.cs" />
     <Compile Include="Helpers\PaymentGateways.cs" />
     <Compile Include="Helpers\Asset.cs" />
-    <Compile Include="Helpers\AjaxReply.cs" />
     <Compile Include="Helpers\Fa.cs" />
     <Compile Include="Helpers\OrderService.cs" />
     <Compile Include="Helpers\Site.cs" />
     <Compile Include="Models\ProductOptions.cs" />
+    <Compile Include="Models\Setting.cs" />
+    <Compile Include="Helpers\ShopSettings.cs" />
+    <Compile Include="Areas\Admin\Controllers\AdminSettingsController.cs" />
+    <Compile Include="Helpers\PersianDigits.cs" />
     <Compile Include="Helpers\CsvReader.cs" />
     <Compile Include="Helpers\XlsxReader.cs" />
     <Compile Include="Helpers\XlsxWriter.cs" />
@@ -299,6 +301,7 @@
     <Content Include="Views\Shared\_Invoice.cshtml" />
     <Content Include="Areas\Admin\Views\AdminProducts\Import.cshtml" />
     <Content Include="Areas\Admin\Views\AdminProducts\ImportPreview.cshtml" />
+    <Content Include="Areas\Admin\Views\AdminSettings\Index.cshtml" />
     <Content Include="Web.config" />
     <Content Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
@@ -312,14 +315,6 @@
     <Content Include="Views\Shared\_Layout.cshtml" />
     <Content Include="Views\Home\Index.cshtml" />
     <Content Include="Views\Shared\_ProductCard.cshtml" />
-    <Content Include="Views\Products\_ShopAjax.cshtml" />
-    <Content Include="Views\Products\_ShopHead.cshtml" />
-    <Content Include="Views\Products\_ShopChips.cshtml" />
-    <Content Include="Views\Products\_ShopMain.cshtml" />
-    <Content Include="Areas\Admin\Views\AdminProducts\_ImportPreviewBody.cshtml" />
-    <Content Include="Scripts\ajax-core.js" />
-    <Content Include="Scripts\ajax-site.js" />
-    <Content Include="Scripts\ajax-admin.js" />
     <Content Include="Views\Shared\_Cats.cshtml" />
     <Content Include="Views\Products\Details.cshtml" />
     <Content Include="Views\Products\Index.cshtml" />
@@ -332,8 +327,6 @@
     <Content Include="Views\Shared\_AdminPager.cshtml" />
     <Content Include="Views\Account\Index.cshtml" />
     <Content Include="Views\Account\Register.cshtml" />
-    <Content Include="Views\Home\About.cshtml" />
-    <Content Include="Views\Home\Contact.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

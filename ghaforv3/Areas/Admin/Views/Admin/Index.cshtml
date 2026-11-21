@@ -10,6 +10,11 @@
     <div class="stat"><b>@(Model.Revenue.ToString("N0"))</b><span>فروش (تومان)</span></div>
 </div>
 
+@if (Model.RefundPending > 0)
+{
+    <a class="a-flash err" href="@Url.Action("Index", "AdminOrders", new { refund = true })">⚠ @(Model.RefundPending) سفارش لغوشده نیازمند عودت مبلغ است ‹</a>
+}
+
 <h2 class="a-h">موجودی کم</h2>
 @if (Model.LowStock.Count == 0) { <p class="muted">محصولی با موجودی کم نداریم.</p> }
 @foreach (var p in Model.LowStock)

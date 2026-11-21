@@ -1,6 +1,5 @@
 ﻿using System.Linq;
 using System.Web.Mvc;
-using Ghaforv3.Helpers;
 using Ghaforv3.Models;
 
 namespace Ghaforv3.Areas.Admin.Controllers
@@ -45,10 +44,11 @@ namespace Ghaforv3.Areas.Admin.Controllers
         {
             var b = db.Brands.Find(id);
             if (b == null) return HttpNotFound();
-            if (db.Products.Any(p => p.BrandId == id)) return this.Reply(false, "این برند محصول دارد و حذف نمی‌شود.", RedirectToAction("Index"));
+            if (db.Products.Any(p => p.BrandId == id)) { TempData["err"] = "این برند محصول دارد و حذف نمی‌شود."; return RedirectToAction("Index"); }
             db.Brands.Remove(b);
             db.SaveChanges();
-            return this.Reply(true, "برند حذف شد", RedirectToAction("Index"));
+            TempData["ok"] = "برند حذف شد";
+            return RedirectToAction("Index");
         }
     }
 }

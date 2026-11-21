@@ -35,6 +35,46 @@
             </div>
         </section>
 
+        <section class="co-box" id="shipBox">
+            <h2>روش ارسال</h2>
+            @if (Model.IsFree)
+            {
+                <div class="flash ok" style="margin:0">🎁 ارسال سفارش شما رایگان است.</div>
+            }
+            else
+            {
+                <div class="ship-modes">
+                    @if (Model.PrepayEnabled)
+                    {
+                        <label class="addr-opt">
+                            <input type="radio" name="shipMode" value="0" data-shipmode data-cost="@decimal.Round(Model.PrepayFee, 0).ToString("0", System.Globalization.CultureInfo.InvariantCulture)" @(Model.ShipMode == 0 ? "checked" : "") />
+                            <span><b>پیش‌کرایه</b>@(Model.PrepayFee > 0 ? " · " + Fa.Money(Model.PrepayFee) + " تومان" : "")<br /><small class="muted">هزینهٔ ارسال به مبلغ سفارش اضافه و همین‌جا آنلاین پرداخت می‌شود</small></span>
+                        </label>
+                    }
+                    @if (Model.PostpayEnabled)
+                    {
+                        <label class="addr-opt">
+                            <input type="radio" name="shipMode" value="1" data-shipmode data-cost="0" @(Model.ShipMode == 1 ? "checked" : "") />
+                            <span><b>پس‌کرایه</b><br /><small class="muted">هزینهٔ ارسال را هنگام تحویل بسته، مستقیم به شرکت حمل می‌پردازی</small></span>
+                        </label>
+                    }
+                </div>
+            }
+            <div class="f">
+                <label for="carrier">ارسال با</label>
+                <select id="carrier" name="carrier">
+                    <option value="">انتخاب کن...</option>
+                    @foreach (var c in Model.Carriers) { <option value="@c" @(Model.Carrier == c ? "selected" : "")>@c</option> }
+                    <option value="__other" @(Model.Carrier == "__other" ? "selected" : "")>سایر (در توضیحات بنویس)</option>
+                </select>
+            </div>
+            <div class="f">
+                <label for="shipNote">توضیحات ارسال (اختیاری)</label>
+                <input type="text" id="shipNote" name="shipNote" maxlength="300" value="@Model.ShipNote" placeholder="مثلاً: لطفاً با پست پیشتاز ارسال شود" />
+            </div>
+            <small class="muted">@Model.ShippingInfo</small>
+        </section>
+
         <section class="co-box">
             <h2>اقلام سفارش</h2>
             @foreach (var it in Model.Cart.Items)
@@ -46,8 +86,8 @@
 
     <section class="summary">
         <div class="sum-row"><span>جمع کالاها</span><b>@Fa.Money(Model.Subtotal) تومان</b></div>
-        <div class="sum-row"><span>هزینهٔ ارسال</span><b>@(Model.Shipping == 0 ? "رایگان" : Fa.Money(Model.Shipping) + " تومان")</b></div>
-        <div class="sum-row total"><span>مبلغ قابل پرداخت</span><b>@Fa.Money(Model.Total) تومان</b></div>
+        <div class="sum-row"><span>هزینهٔ ارسال</span><b id="sumShip">@(Model.IsFree ? "رایگان" : Model.ShipMode == 1 ? "پس‌کرایه (هنگام تحویل)" : (Model.Shipping == 0 ? "رایگان" : Fa.Money(Model.Shipping) + " تومان"))</b></div>
+        <div class="sum-row total"><span>مبلغ قابل پرداخت</span><b id="sumTotal" data-subtotal="@decimal.Round(Model.Subtotal, 0).ToString("0", System.Globalization.CultureInfo.InvariantCulture)">@Fa.Money(Model.Total) تومان</b></div>
         <button class="add-btn" type="submit">پرداخت آنلاین ‹</button>
         <small class="muted">موجودی کالاها تا @Fa.Num(Ghaforv3.Helpers.Site.ReserveMinutes) دقیقه برای شما نگه داشته می‌شود.</small>
     </section>

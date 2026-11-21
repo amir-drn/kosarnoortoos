@@ -70,7 +70,8 @@ namespace Ghaforv3.Areas.Admin.Controllers
             b.ImageUrl = null;
             db.SaveChanges();
             ImageUpload.Delete(Server, old);
-            return this.Reply(true, "عکس بنر حذف شد", RedirectToAction("Edit", new { id }));
+            TempData["ok"] = "عکس بنر حذف شد";
+            return RedirectToAction("Edit", new { id });
         }
 
         [HttpPost, ValidateAntiForgeryToken]
@@ -81,7 +82,8 @@ namespace Ghaforv3.Areas.Admin.Controllers
             db.Banners.Remove(b);
             db.SaveChanges();
             ImageUpload.Delete(Server, b.ImageUrl);
-            return this.Reply(true, "بنر حذف شد", RedirectToAction("Index"));
+            TempData["ok"] = "بنر حذف شد";
+            return RedirectToAction("Index");
         }
     }
 }

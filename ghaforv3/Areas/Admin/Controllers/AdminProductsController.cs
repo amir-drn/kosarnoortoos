@@ -97,12 +97,13 @@ namespace Ghaforv3.Areas.Admin.Controllers
                 db.SaveChanges();
                 ImageUpload.Delete(Server, p.ImageUrl);
                 System.Web.HttpRuntime.Cache.Remove(Ghaforv3.Controllers.HomeController.CatsCacheKey);
-                return this.Reply(true, "محصول حذف شد", RedirectToAction("Index"));
+                TempData["ok"] = "محصول حذف شد";
             }
             catch (DbUpdateException)
             {
-                return this.Reply(false, "این محصول در سفارش‌ها استفاده شده و حذف نمی‌شود؛ به‌جای حذف، غیرفعالش کن.", RedirectToAction("Index"));
+                TempData["err"] = "این محصول در سفارش‌ها استفاده شده و حذف نمی‌شود؛ به‌جای حذف، غیرفعالش کن.";
             }
+            return RedirectToAction("Index");
         }
 
         // ---------- ورود و خروج گروهی با اکسل ----------
@@ -124,12 +125,11 @@ namespace Ghaforv3.Areas.Admin.Controllers
             return File(bytes, XlsxWriter.Mime, "products-" + DateTime.Now.ToString("yyyyMMdd-HHmm") + ".xlsx");
         }
 
-        // فرم معمولی: صفحهٔ پیش‌نمایش کامل  |  AJAX (ajax-admin.js): فقط تکهٔ HTML پیش‌نمایش یا JSON خطا
         [HttpPost, ValidateAntiForgeryToken]
         public ActionResult ImportUpload(HttpPostedFileBase file)
         {
-            if (file == null || file.ContentLength == 0) return this.Reply(false, "فایلی انتخاب نشده است", RedirectToAction("Import"));
-            if (file.ContentLength > MaxImportBytes) return this.Reply(false, "حجم فایل بیشتر از ۴ مگابایت است", RedirectToAction("Import"));
+            if (file == null || file.ContentLength == 0) { TempData["err"] = "فایلی انتخاب نشده است"; return RedirectToAction("Import"); }
+            if (file.ContentLength > MaxImportBytes) { TempData["err"] = "حجم فایل بیشتر از ۴ مگابایت است"; return RedirectToAction("Import"); }
 
             var ext = (System.IO.Path.GetExtension(file.FileName) ?? "").ToLowerInvariant();
             List<string[]> table;
@@ -137,16 +137,16 @@ namespace Ghaforv3.Areas.Admin.Controllers
             {
                 if (ext == ".xlsx") table = XlsxReader.ReadFirstSheet(file.InputStream, ProductImporter.MaxRows);
                 else if (ext == ".csv") table = CsvReader.Read(file.InputStream, ProductImporter.MaxRows);
-                else return this.Reply(false, "فقط فایل .xlsx یا .csv پذیرفته می‌شود (فرمت قدیمی .xls را با «Save As ▸ Excel Workbook» تبدیل کن)", RedirectToAction("Import"));
+                else { TempData["err"] = "فقط فایل .xlsx یا .csv پذیرفته می‌شود (فرمت قدیمی .xls را با «Save As ▸ Excel Workbook» تبدیل کن)"; return RedirectToAction("Import"); }
             }
             catch (Exception)
             {
-                return this.Reply(false, "فایل خوانده نشد. مطمئن شو یک فایل xlsx سالم است.", RedirectToAction("Import"));
+                TempData["err"] = "فایل خوانده نشد. مطمئن شو یک فایل xlsx سالم است.";
+                return RedirectToAction("Import");
             }
 
             Session["import-table"] = table;
             var plan = ProductImporter.Build(db, table, System.IO.Path.GetFileName(file.FileName));
-            if (this.IsAjax()) return PartialView("_ImportPreviewBody", plan);
             return View("ImportPreview", plan);
         }
 
@@ -154,21 +154,21 @@ namespace Ghaforv3.Areas.Admin.Controllers
         public ActionResult ImportConfirm()
         {
             var table = Session["import-table"] as List<string[]>;
-            if (table == null)
-                return this.Reply(false, "مهلت پیش‌نمایش تمام شده؛ فایل را دوباره بارگذاری کن", RedirectToAction("Import"), new { expired = true });
+            if (table == null) { TempData["err"] = "مهلت پیش‌نمایش تمام شده؛ فایل را دوباره بارگذاری کن"; return RedirectToAction("Import"); }
             Session.Remove("import-table");
 
             var plan = ProductImporter.Build(db, table, "");      // دوباره با وضعیت فعلی دیتابیس محاسبه می‌شود
-            if (plan.Fatal != null) return this.Reply(false, plan.Fatal, RedirectToAction("Import"), new { expired = true });
+            if (plan.Fatal != null) { TempData["err"] = plan.Fatal; return RedirectToAction("Import"); }
             try { ProductImporter.Apply(db, plan); }
             catch (Exception)
             {
-                return this.Reply(false, "ثبت انجام نشد و هیچ تغییری اعمال نشد. دوباره تلاش کن.", RedirectToAction("Import"), new { expired = true });
+                TempData["err"] = "ثبت انجام نشد و هیچ تغییری اعمال نشد. دوباره تلاش کن.";
+                return RedirectToAction("Import");
             }
             System.Web.HttpRuntime.Cache.Remove(Ghaforv3.Controllers.HomeController.CatsCacheKey);
-            var message = plan.Created + " کالای جدید ساخته و " + plan.Updated + " کالا به‌روزرسانی شد"
+            TempData["ok"] = plan.Created + " کالای جدید ساخته و " + plan.Updated + " کالا به‌روزرسانی شد"
                 + (plan.ErrorCount > 0 ? "؛ " + plan.ErrorCount + " ردیف خطا داشت و وارد نشد" : "");
-            return this.Reply(true, message, RedirectToAction("Index"), new { redirect = Url.Action("Index") });
+            return RedirectToAction("Index");
         }
 
         // ---------- گالری عکس‌های اضافهٔ محصول ----------
@@ -188,35 +188,16 @@ namespace Ghaforv3.Areas.Admin.Controllers
             int added = 0, order = (db.ProductImages.Where(i => i.ProductId == id).Max(i => (int?)i.SortOrder) ?? 0) + 1;
             int existing = db.ProductImages.Count(i => i.ProductId == id);
             string firstError = null;
-            var created = new List<ProductImage>();
             foreach (var f in (files ?? new HttpPostedFileBase[0]).Where(f => f != null && f.ContentLength > 0))
             {
                 if (existing + added >= 12) { firstError = "حداکثر ۱۲ عکس برای هر محصول"; break; }
                 string err;
                 var url = ImageUpload.Save(Server, f, p.Slug + "-g", out err);
                 if (err != null) { if (firstError == null) firstError = err; continue; }
-                var img = new ProductImage { ProductId = id, ImageUrl = url, SortOrder = order++ };
-                db.ProductImages.Add(img);
-                created.Add(img);
+                db.ProductImages.Add(new ProductImage { ProductId = id, ImageUrl = url, SortOrder = order++ });
                 added++;
             }
             if (added > 0) db.SaveChanges();
-
-            // AJAX: عکس‌های تازه را برمی‌گردانیم تا صفحه بدون بارگذاری دوباره پر شود
-            if (this.IsAjax())
-            {
-                var shown = created.Select(x => new
-                {
-                    id = x.Id,
-                    url = Url.Content(x.ImageUrl),
-                    del = Url.Action("DeleteImage", "AdminProducts", new { id = id, imageId = x.Id })
-                }).ToList();
-                string msg = added > 0
-                    ? added + " عکس اضافه شد" + (firstError != null ? " — " + firstError : "")
-                    : (firstError ?? "فایلی انتخاب نشده است");
-                return this.Reply(added > 0, msg, null, new { images = shown });
-            }
-
             if (added > 0) TempData["ok"] = added + " عکس اضافه شد";
             if (firstError != null) TempData["err"] = firstError;
             return RedirectToAction("Images", new { id });
@@ -232,8 +213,8 @@ namespace Ghaforv3.Areas.Admin.Controllers
             p.ImageUrl = null;
             db.SaveChanges();
             ImageUpload.Delete(Server, old);
-            return this.Reply(true, "عکس اصلی محصول حذف شد",
-                returnTo == "images" ? RedirectToAction("Images", new { id }) : RedirectToAction("Edit", new { id }));
+            TempData["ok"] = "عکس اصلی محصول حذف شد";
+            return returnTo == "images" ? RedirectToAction("Images", new { id }) : RedirectToAction("Edit", new { id });
         }
 
         // حذف چند عکس انتخاب‌شده از گالری
@@ -241,13 +222,13 @@ namespace Ghaforv3.Areas.Admin.Controllers
         public ActionResult BulkDeleteImages(int id, int[] ids)
         {
             if (db.Products.Find(id) == null) return HttpNotFound();
-            if (ids == null || ids.Length == 0) return this.Reply(false, "هیچ عکسی انتخاب نشده است", RedirectToAction("Images", new { id }));
+            if (ids == null || ids.Length == 0) { TempData["err"] = "هیچ عکسی انتخاب نشده است"; return RedirectToAction("Images", new { id }); }
             var imgs = db.ProductImages.Where(i => i.ProductId == id && ids.Contains(i.Id)).ToList();   // فقط عکس‌های همین محصول
             foreach (var i in imgs) db.ProductImages.Remove(i);
             db.SaveChanges();
             foreach (var i in imgs) ImageUpload.Delete(Server, i.ImageUrl);
-            return this.Reply(true, imgs.Count + " عکس حذف شد", RedirectToAction("Images", new { id }),
-                new { removed = imgs.Select(x => x.Id).ToList() });
+            TempData["ok"] = imgs.Count + " عکس حذف شد";
+            return RedirectToAction("Images", new { id });
         }
 
         // حذف همهٔ عکس‌های گالری
@@ -259,7 +240,8 @@ namespace Ghaforv3.Areas.Admin.Controllers
             foreach (var i in imgs) db.ProductImages.Remove(i);
             db.SaveChanges();
             foreach (var i in imgs) ImageUpload.Delete(Server, i.ImageUrl);
-            return this.Reply(true, "همهٔ عکس‌های گالری حذف شد", RedirectToAction("Images", new { id }), new { all = true });
+            TempData["ok"] = "همهٔ عکس‌های گالری حذف شد";
+            return RedirectToAction("Images", new { id });
         }
 
         [HttpPost, ValidateAntiForgeryToken]
@@ -270,7 +252,8 @@ namespace Ghaforv3.Areas.Admin.Controllers
             db.ProductImages.Remove(img);
             db.SaveChanges();
             ImageUpload.Delete(Server, img.ImageUrl);
-            return this.Reply(true, "عکس حذف شد", RedirectToAction("Images", new { id }), new { removed = new[] { imageId } });
+            TempData["ok"] = "عکس حذف شد";
+            return RedirectToAction("Images", new { id });
         }
 
         private ProductFormVm Fill(ProductFormVm m)

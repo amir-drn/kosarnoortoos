@@ -124,6 +124,7 @@
                     <div class="mega">@Html.Action("Categories", "Home", new { mode = "mega" })</div>
                 </div>
                 @Html.Action("Categories", "Home", new { mode = "nav" })
+                <a href="@Url.Action("Contact","Pages")">تماس با ما</a>
             </nav>
 
             <form class="dk-search" role="search" action="@Url.Action("Index","Products")" method="get">
@@ -206,7 +207,5 @@
     </footer>
 
     <script src="@Asset.Url("~/Scripts/site.js")"></script>
-    <script src="@Asset.Url("~/Scripts/ajax-core.js")"></script>
-    <script src="@Asset.Url("~/Scripts/ajax-site.js")"></script>
 </body>
 </html>

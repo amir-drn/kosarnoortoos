@@ -10,7 +10,7 @@ namespace Ghaforv3.Areas.Admin
         {
             context.MapRoute("AdminHome", "admin", new { controller = "Admin", action = "Index" });
 
-            foreach (var s in new[] { "Products", "Categories", "Orders", "Users", "Banners", "Brands" })
+            foreach (var s in new[] { "Products", "Categories", "Orders", "Users", "Banners", "Brands", "Settings" })
             {
                 context.MapRoute("Admin" + s, "admin/" + s.ToLower() + "/{action}/{id}",
                     new { controller = "Admin" + s, action = "Index", id = UrlParameter.Optional });

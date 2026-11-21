@@ -20,6 +20,7 @@ namespace Ghaforv3.Models
 
         public DbSet<Address> Addresses { get; set; }
         public DbSet<Banner> Banners { get; set; }
+        public DbSet<Setting> Settings { get; set; }
         public DbSet<Brand> Brands { get; set; }
         public DbSet<Category> Categories { get; set; }
         public DbSet<OrderItem> OrderItems { get; set; }
@@ -98,6 +99,21 @@ namespace Ghaforv3.Models
             mb.Entity<Order>().ToTable("Orders");
             mb.Entity<Order>().Property(x => x.TotalAmount).HasPrecision(18, 0);
             mb.Entity<Order>().Property(x => x.CreatedAt).HasColumnType("datetime2");
+            mb.Entity<Order>().Property(x => x.RefundedAmount).HasPrecision(18, 0);
+            mb.Entity<Order>().Property(x => x.RefundedAt).HasColumnType("datetime2");
+            mb.Entity<Order>().Property(x => x.RefundRef).HasMaxLength(100);
+            mb.Entity<Order>().Property(x => x.RefundNote).HasMaxLength(2000);
+            mb.Entity<Order>().Property(x => x.RefundedBy).HasMaxLength(100);
+            mb.Entity<Order>().Property(x => x.ShippingCost).HasPrecision(18, 0);
+            mb.Entity<Order>().Property(x => x.Carrier).HasMaxLength(60);
+            mb.Entity<Order>().Property(x => x.ShippingNote).HasMaxLength(300);
+            mb.Entity<Order>().Property(x => x.TrackingCode).HasMaxLength(100);
+            mb.Entity<Order>().Property(x => x.TrackingCarrier).HasMaxLength(60);
+            mb.Entity<Order>().Property(x => x.ShippedAt).HasColumnType("datetime2");
+
+            mb.Entity<Setting>().ToTable("Settings").HasKey(s => s.Name);
+            mb.Entity<Setting>().Property(s => s.Name).HasMaxLength(100).IsRequired();
+            mb.Entity<Setting>().Property(s => s.Value).HasMaxLength(2000);
             mb.Entity<Order>().HasRequired(o => o.User).WithMany(u => u.Orders).HasForeignKey(o => o.UserId).WillCascadeOnDelete(false);
             mb.Entity<Order>().HasRequired(o => o.Address).WithMany(a => a.Orders).HasForeignKey(o => o.AddressId).WillCascadeOnDelete(false);
 
@@ -248,6 +264,21 @@ namespace Ghaforv3.Models
                 // نسخهٔ ۳: جا برای قیمتِ گزینه‌ها (مثل بنفش=65000)
                 "IF COL_LENGTH('dbo.Products','BodyColors') < 1200 ALTER TABLE dbo.Products ALTER COLUMN BodyColors nvarchar(600) NULL",
                 "IF COL_LENGTH('dbo.Products','LightColors') < 1200 ALTER TABLE dbo.Products ALTER COLUMN LightColors nvarchar(600) NULL",
+                // نسخهٔ ۴: عودت وجه سفارش‌های لغوشده
+                "IF COL_LENGTH('dbo.Orders','RefundedAmount') IS NULL ALTER TABLE dbo.Orders ADD RefundedAmount decimal(18,0) NULL",
+                "IF COL_LENGTH('dbo.Orders','RefundedAt') IS NULL ALTER TABLE dbo.Orders ADD RefundedAt datetime2(7) NULL",
+                "IF COL_LENGTH('dbo.Orders','RefundRef') IS NULL ALTER TABLE dbo.Orders ADD RefundRef nvarchar(100) NULL",
+                "IF COL_LENGTH('dbo.Orders','RefundNote') IS NULL ALTER TABLE dbo.Orders ADD RefundNote nvarchar(2000) NULL",
+                "IF COL_LENGTH('dbo.Orders','RefundedBy') IS NULL ALTER TABLE dbo.Orders ADD RefundedBy nvarchar(100) NULL",
+                // نسخهٔ ۵: ارسال، رهگیری و تنظیمات
+                "IF COL_LENGTH('dbo.Orders','ShippingMode') IS NULL ALTER TABLE dbo.Orders ADD ShippingMode tinyint NULL",
+                "IF COL_LENGTH('dbo.Orders','ShippingCost') IS NULL ALTER TABLE dbo.Orders ADD ShippingCost decimal(18,0) NULL",
+                "IF COL_LENGTH('dbo.Orders','Carrier') IS NULL ALTER TABLE dbo.Orders ADD Carrier nvarchar(60) NULL",
+                "IF COL_LENGTH('dbo.Orders','ShippingNote') IS NULL ALTER TABLE dbo.Orders ADD ShippingNote nvarchar(300) NULL",
+                "IF COL_LENGTH('dbo.Orders','TrackingCode') IS NULL ALTER TABLE dbo.Orders ADD TrackingCode nvarchar(100) NULL",
+                "IF COL_LENGTH('dbo.Orders','TrackingCarrier') IS NULL ALTER TABLE dbo.Orders ADD TrackingCarrier nvarchar(60) NULL",
+                "IF COL_LENGTH('dbo.Orders','ShippedAt') IS NULL ALTER TABLE dbo.Orders ADD ShippedAt datetime2(7) NULL",
+                "IF OBJECT_ID(N'dbo.Settings', N'U') IS NULL CREATE TABLE dbo.Settings (Name nvarchar(100) NOT NULL CONSTRAINT PK_Settings PRIMARY KEY, Value nvarchar(2000) NULL)",
                 "IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Products_Code' AND object_id = OBJECT_ID(N'dbo.Products')) CREATE INDEX IX_Products_Code ON dbo.Products (Code)"
             };
             foreach (var sql in steps) db.Database.ExecuteSqlCommand(sql);

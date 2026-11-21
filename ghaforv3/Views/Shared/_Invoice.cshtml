@@ -71,11 +71,19 @@
 
         <section class="inv-totals">
             <div><span>جمع کالاها</span><b>@Fa.Money(subtotal)</b></div>
-            <div><span>هزینهٔ ارسال</span><b>@(shipping == 0 ? "رایگان" : Fa.Money(shipping))</b></div>
+            <div><span>هزینهٔ ارسال</span><b>@(Model.ShippingMode == 1 ? "پس‌کرایه (هنگام تحویل)" : shipping == 0 ? "رایگان" : Fa.Money(shipping))</b></div>
             <div class="grand"><span>مبلغ قابل پرداخت (تومان)</span><span>@Fa.Money(Model.TotalAmount)</span></div>
         </section>
 
         <p class="inv-words">مبلغ به حروف: @Fa.Words((long)Model.TotalAmount) تومان</p>
+
+        @if (!string.IsNullOrEmpty(Model.Carrier) || !string.IsNullOrEmpty(Model.TrackingCode))
+        {
+            <p class="inv-words">
+                روش ارسال: @(string.IsNullOrEmpty(Model.Carrier) ? "—" : Model.Carrier) · @Ghaforv3.Helpers.Site.ModeLabel(Model.ShippingMode)
+                @if (!string.IsNullOrEmpty(Model.TrackingCode)) { <text> · کد رهگیری: <bdi>@Fa.Digits(Model.TrackingCode)</bdi></text> }
+            </p>
+        }
 
         <section class="inv-pay">
             <span>وضعیت پرداخت:</span>

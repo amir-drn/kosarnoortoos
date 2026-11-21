@@ -6,6 +6,9 @@
     var each = function (list, fn) { Array.prototype.forEach.call(list, fn); };
     var mq = function (q) { return !!(window.matchMedia && window.matchMedia(q).matches); };
     var reduce = mq('(prefers-reduced-motion: reduce)');
+    // اعداد فارسی با جداکنندهٔ هزارگان «,» (جداکنندهٔ پیش‌فرض فارسی در این فونت شبیه آپوستروف دیده می‌شود)
+    var toFa = function (s) { return String(s).replace(/[0-9]/g, function (c) { return String.fromCharCode(0x06F0 + (c.charCodeAt(0) - 48)); }); };
+    var faNum = function (n) { return Number(n).toLocaleString('fa-IR').replace(/[\u066C\u060C]/g, ','); };
     var fine = mq('(hover: hover) and (pointer: fine)');
     var wide = function () { return mq('(min-width: 960px)'); };
 
@@ -16,7 +19,7 @@
         var pad = function (n) { return n < 10 ? '0' + n : n; };
         var tick = function () {
             var s = Math.max(0, Math.floor((end - Date.now()) / 1000));
-            timerEl.textContent = pad(Math.floor(s / 3600)) + ':' + pad(Math.floor(s % 3600 / 60)) + ':' + pad(s % 60);
+            timerEl.textContent = toFa(pad(Math.floor(s / 3600)) + ':' + pad(Math.floor(s % 3600 / 60)) + ':' + pad(s % 60));
         };
         tick();
         setInterval(tick, 1000);
@@ -138,7 +141,7 @@
     var toast = d.getElementById('toast'), toastTimer;
     function say(text) {
         if (!toast) return;
-        toast.textContent = text;
+        toast.textContent = toFa(text);
         toast.classList.add('show');
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2600);
@@ -149,7 +152,7 @@
     }
     function setBadge(n) {
         each(d.querySelectorAll('.cart-count'), function (b) {
-            b.textContent = Number(n).toLocaleString('fa-IR');
+            b.textContent = faNum(n);
             b.hidden = n <= 0;
             b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
         });
@@ -328,6 +331,35 @@
         if (minus) minus.addEventListener('click', function () { qty.value = Math.max(1, (parseInt(qty.value, 10) || 1) - 1); });
     }
 
+    // ---------- ثبت سفارش: با تغییر «پیش‌کرایه/پس‌کرایه» جمع مبلغ به‌روز می‌شود ----------
+    var shipRadios = d.querySelectorAll('[data-shipmode]'), sumShip = d.getElementById('sumShip'), sumTotal = d.getElementById('sumTotal');
+    if (shipRadios.length && sumShip && sumTotal) {
+        var syncShip = function () {
+            var r = null;
+            each(shipRadios, function (x) { if (x.checked) r = x; });
+            if (!r) return;
+            var cost = parseFloat(r.getAttribute('data-cost')) || 0, sub = parseFloat(sumTotal.getAttribute('data-subtotal')) || 0;
+            sumShip.textContent = r.value === '1' ? 'پس‌کرایه (هنگام تحویل)' : (cost > 0 ? faNum(cost) + ' تومان' : 'رایگان');
+            sumTotal.textContent = faNum(sub + cost) + ' تومان';
+        };
+        each(shipRadios, function (r) { r.addEventListener('change', syncShip); });
+        syncShip();
+    }
+
+    // ---------- کپی کد رهگیری ----------
+    d.addEventListener('click', function (e) {
+        var b = e.target.closest ? e.target.closest('[data-copy]') : null;
+        if (!b) return;
+        var text = b.getAttribute('data-copy');
+        var done = function () { say('کد رهگیری کپی شد'); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { say('کپی نشد؛ کد را دستی انتخاب کن'); });
+        else {
+            var ta = d.createElement('textarea'); ta.value = text; d.body.appendChild(ta); ta.select();
+            try { d.execCommand('copy'); done(); } catch (err) { say('کپی نشد؛ کد را دستی انتخاب کن'); }
+            d.body.removeChild(ta);
+        }
+    });
+
     // ---------- قیمت زندهٔ صفحهٔ محصول (فقط نمایش؛ قیمت واقعی همیشه در سرور از دیتابیس حساب می‌شود) ----------
     var priceBox = d.querySelector('.price-lg[data-base]');
     function updatePrice() {
@@ -335,7 +367,7 @@
         var base = parseFloat(priceBox.getAttribute('data-base')) || 0, delta = 0;
         each(d.querySelectorAll('.opt input:checked'), function (i) { delta += parseFloat(i.getAttribute('data-delta')) || 0; });
         var b = priceBox.querySelector('b');
-        if (b) b.textContent = Math.max(0, base + delta).toLocaleString('fa-IR');
+        if (b) b.textContent = faNum(Math.max(0, base + delta));
         var changed = delta !== 0;
         priceBox.classList.toggle('priced', changed);
         var badge = d.querySelector('.gallery .badge');

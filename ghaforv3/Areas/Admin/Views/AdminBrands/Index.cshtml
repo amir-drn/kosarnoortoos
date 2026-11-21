@@ -5,10 +5,10 @@
     <div class="a-item">
         <div class="grow">
             <b>@(b.Title)</b>
-            <small class="muted">@(b.Slug) · @(counts.ContainsKey(b.Id) ? counts[b.Id] : 0) محصول</small>
+            <small class="muted"><bdi dir="ltr">@(b.Slug)</bdi> · @(counts.ContainsKey(b.Id) ? counts[b.Id] : 0) محصول</small>
             <div class="acts">
                 <a class="a-btn sm" href="@Url.Action("Edit", "AdminBrands", new { id = b.Id })">ویرایش</a>
-                @using (Html.BeginForm("Delete", "AdminBrands", new { id = b.Id }, FormMethod.Post, new { data_confirm = "این برند حذف شود؟", data_ajax = "1", data_remove = ".a-item" }))
+                @using (Html.BeginForm("Delete", "AdminBrands", new { id = b.Id }, FormMethod.Post, new { data_confirm = "این برند حذف شود؟" }))
                 {
                     @Html.AntiForgeryToken()
                     <button class="a-btn sm danger" type="submit">حذف</button>

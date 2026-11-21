@@ -28,6 +28,10 @@
             <a class="@(ctrl == "Admin" ? "on" : "")" href="@Url.Action("Index", "Admin", new { area = "Admin" })">📊 داشبورد</a>
             <a class="@on("AdminProducts")" href="@Url.Action("Index", "AdminProducts", new { area = "Admin" })">📦 محصولات</a>
             <a class="@on("AdminCategories")" href="@Url.Action("Index", "AdminCategories", new { area = "Admin" })">🗂 دسته‌بندی‌ها</a>
+            @if (Ghaforv3.Security.CurrentUser.Get(Context) != null && Ghaforv3.Security.CurrentUser.Get(Context).Role == 2)
+            {
+                <a class="@on("AdminSettings")" href="@Url.Action("Index", "AdminSettings", new { area = "Admin" })">🚚 تنظیمات ارسال</a>
+            }
             <a class="@on("AdminBanners")" href="@Url.Action("Index", "AdminBanners", new { area = "Admin" })">🖼 بنرها</a>
             <a class="@on("AdminBrands")" href="@Url.Action("Index", "AdminBrands", new { area = "Admin" })">🏷 برندها</a>
             <a class="@on("AdminOrders")" href="@Url.Action("Index", "AdminOrders", new { area = "Admin" })">🧾 سفارش‌ها</a>
@@ -47,10 +51,6 @@
         @RenderBody()
     </main>
 
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
     <script src="@Asset.Url("~/Scripts/admin.js")"></script>
-    <script src="@Asset.Url("~/Scripts/ajax-core.js")"></script>
-    <script src="@Asset.Url("~/Scripts/ajax-admin.js")"></script>
 </body>
 </html>

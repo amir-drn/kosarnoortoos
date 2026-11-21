@@ -17,6 +17,7 @@ namespace Ghaforv3.Areas.Admin.Controllers
                 Customers = db.Users.Count(u => u.Role == 0),
                 Orders = db.Orders.Count(),
                 NewOrders = db.Orders.Count(o => o.Status == 1),
+                RefundPending = OrderService.NeedingRefund(db.Orders).Count(),
                 Revenue = db.Orders.Where(o => o.Status >= 1 && o.Status <= 3).Sum(o => (decimal?)o.TotalAmount) ?? 0,
                 LowStock = db.Products.Where(p => p.IsActive && p.Stock <= 5).OrderBy(p => p.Stock).Take(5)
                     .Select(p => new ProductRow { Id = p.Id, Title = p.Title, Slug = p.Slug, Stock = p.Stock, Price = p.Price, ImageUrl = p.ImageUrl }).ToList(),

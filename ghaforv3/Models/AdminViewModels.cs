@@ -29,7 +29,7 @@ namespace Ghaforv3.Models
     }
 
     // ---------- لیست‌ها ----------
-    public interface IPaged { int Page { get; } int Pages { get; } string Q { get; } int? Status { get; } }
+    public interface IPaged { int Page { get; } int Pages { get; } string Q { get; } int? Status { get; } bool Refund { get; } }
 
     public class PagedVm<T> : IPaged
     {
@@ -39,6 +39,7 @@ namespace Ghaforv3.Models
         public int Total { get; set; }
         public string Q { get; set; }
         public int? Status { get; set; }
+        public bool Refund { get; set; }           // فیلتر «نیازمند عودت»
     }
 
     public class ProductRow
@@ -79,14 +80,31 @@ namespace Ghaforv3.Models
         public decimal Total { get; set; }
         public byte Status { get; set; }
         public DateTime CreatedAt { get; set; }
+        public decimal Paid { get; set; }
+        public decimal Refunded { get; set; }
+        public decimal RefundDue { get { return Status == 4 ? Math.Max(0, Paid - Refunded) : 0; } }
     }
 
-    public class OrderItemRow { public string Title { get; set; } public decimal UnitPrice { get; set; } public int Quantity { get; set; } public string BodyColor { get; set; } public string LightColor { get; set; } }
+    public class OrderItemRow { public string Title { get; set; } public decimal UnitPrice { get; set; } public int Quantity { get; set; } public string BodyColor { get; set; } public string LightColor { get; set; } public int ProductId { get; set; } public string ImageUrl { get; set; } }
 
     public class OrderDetailsVm
     {
         public System.Collections.Generic.List<string> PaymentLines { get; set; }
         public bool RefundNeeded { get; set; }
+        public decimal Paid { get; set; }
+        public decimal Refunded { get; set; }
+        public decimal RefundDue { get; set; }
+        public DateTime? RefundedAt { get; set; }
+        public string RefundRef { get; set; }
+        public string RefundNote { get; set; }
+        public string RefundedBy { get; set; }
+        public byte? ShippingMode { get; set; }
+        public decimal ShippingCost { get; set; }
+        public string Carrier { get; set; }
+        public string ShippingNote { get; set; }
+        public string TrackingCode { get; set; }
+        public string TrackingCarrier { get; set; }
+        public DateTime? ShippedAt { get; set; }
         public int Id { get; set; }
         public string Customer { get; set; }
         public string Mobile { get; set; }
@@ -107,6 +125,7 @@ namespace Ghaforv3.Models
         public int Orders { get; set; }
         public int NewOrders { get; set; }
         public decimal Revenue { get; set; }
+        public int RefundPending { get; set; }
         public List<ProductRow> LowStock { get; set; }
         public List<OrderRow> Latest { get; set; }
     }

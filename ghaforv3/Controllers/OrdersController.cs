@@ -22,7 +22,7 @@ namespace Ghaforv3.Controllers
         {
             var me = Me;
             // شرط UserId جلوی دیدن سفارش دیگران را می‌گیرد
-            return db.Orders.Include(o => o.OrderItems).Include(o => o.Address).Include(o => o.Payments)
+            return db.Orders.Include(o => o.OrderItems.Select(i => i.Product)).Include(o => o.Address).Include(o => o.Payments)
                 .FirstOrDefault(o => o.Id == id && o.UserId == me.Id);
         }
 

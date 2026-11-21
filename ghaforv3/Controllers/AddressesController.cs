@@ -1,6 +1,5 @@
 ﻿using System.Linq;
 using System.Web.Mvc;
-using Ghaforv3.Helpers;
 using Ghaforv3.Models;
 using Ghaforv3.Security;
 
@@ -56,10 +55,9 @@ namespace Ghaforv3.Controllers
             var me = Me;
             var a = db.Addresses.FirstOrDefault(x => x.Id == id && x.UserId == me.Id);
             if (a == null) return HttpNotFound();
-            if (db.Orders.Any(o => o.AddressId == id))
-                return this.Reply(false, "این آدرس در سفارش‌های قبلی استفاده شده و حذف نمی‌شود.", RedirectToAction("Index"));
-            db.Addresses.Remove(a); db.SaveChanges();
-            return this.Reply(true, "آدرس حذف شد", RedirectToAction("Index"));
+            if (db.Orders.Any(o => o.AddressId == id)) TempData["err"] = "این آدرس در سفارش‌های قبلی استفاده شده و حذف نمی‌شود.";
+            else { db.Addresses.Remove(a); db.SaveChanges(); TempData["ok"] = "آدرس حذف شد"; }
+            return RedirectToAction("Index");
         }
     }
 }

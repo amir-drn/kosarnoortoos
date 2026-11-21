@@ -7,13 +7,47 @@
 @if (TempData["ok"] != null) { <div class="flash ok">@TempData["ok"]</div> }
 @if (TempData["err"] != null) { <div class="flash err">@TempData["err"]</div> }
 
+@if (Model.Status != 4)
+{
+    <ol class="steps" aria-label="مراحل سفارش">
+        <li class="done">ثبت سفارش</li>
+        <li class="@(Model.Status >= 1 ? "done" : "cur")">پرداخت</li>
+        <li class="@(Model.Status >= 2 ? "done" : Model.Status == 1 ? "cur" : "")">ارسال</li>
+        <li class="@(Model.Status >= 3 ? "done" : Model.Status == 2 ? "cur" : "")">تحویل</li>
+    </ol>
+}
+
+@if (!string.IsNullOrEmpty(Model.TrackingCode))
+{
+    var trackUrl = Ghaforv3.Helpers.OrderService.TrackingUrl(Model.TrackingCarrier, Model.TrackingCode);
+    <section class="co-box track">
+        <h2>🚚 رهگیری مرسوله</h2>
+        <p>شرکت حمل: <b>@(string.IsNullOrEmpty(Model.TrackingCarrier) ? "—" : Model.TrackingCarrier)</b>@(Model.ShippedAt.HasValue ? " · ارسال‌شده در " + Fa.Date(Model.ShippedAt.Value) : "")</p>
+        <div class="track-code">
+            <code dir="ltr">@Model.TrackingCode</code>
+            <button type="button" class="btn sm light" data-copy="@Model.TrackingCode">کپی کد</button>
+            @if (trackUrl != null) { <a class="btn sm" target="_blank" rel="noopener" href="@trackUrl">پیگیری در سایت @Model.TrackingCarrier</a> }
+        </div>
+        @if (trackUrl == null) { <small class="muted">برای پیگیری، کد را در سایت یا اپلیکیشن شرکت حمل وارد کن.</small> }
+    </section>
+}
+
 <div class="cart-wrap checkout">
     <div class="co-main">
         <section class="co-box">
             <h2>اقلام</h2>
-            @foreach (var i in Model.OrderItems)
+            @foreach (var i in Model.OrderItems.OrderBy(x => x.Id))
             {
-                <div class="co-line"><span>@(i.Title) × @Fa.Num(i.Quantity)@if (!string.IsNullOrEmpty(i.BodyColor) || !string.IsNullOrEmpty(i.LightColor)) { <br /><small class="muted">@Ghaforv3.Models.ProductOptions.Describe(i.BodyColor, i.LightColor)</small> }</span><b>@Fa.Money(i.UnitPrice * i.Quantity)</b></div>
+                <div class="oi">
+                    <div class="oi-img">@if (i.Product != null && !string.IsNullOrEmpty(i.Product.ImageUrl)) { <img src="@Url.Content(i.Product.ImageUrl)" alt="" loading="lazy" /> } else { <span>📦</span> }</div>
+                    <div class="oi-info">
+                        <b>@(i.Title)</b>
+                        @if (!string.IsNullOrEmpty(i.BodyColor) || !string.IsNullOrEmpty(i.LightColor)) { <small class="muted">@Ghaforv3.Models.ProductOptions.Describe(i.BodyColor, i.LightColor)</small> }
+                        <small class="muted">قیمت واحد: @Fa.Money(i.UnitPrice) تومان</small>
+                    </div>
+                    <div class="oi-qty" title="تعداد">× @Fa.Num(i.Quantity)</div>
+                    <div class="oi-total">@Fa.Money(i.UnitPrice * i.Quantity)</div>
+                </div>
             }
         </section>
         <section class="co-box">
@@ -21,7 +55,30 @@
             <p><b>@(Model.Address.Receiver)</b> · @Fa.Digits(Model.Address.Phone)</p>
             <p class="muted">@(Model.Address.Province)، @(Model.Address.City)، @(Model.Address.Details)</p>
             @if (!string.IsNullOrEmpty(Model.Address.PostalCode)) { <p class="muted">کد پستی: @Fa.Digits(Model.Address.PostalCode)</p> }
+            <p class="muted">روش ارسال: @(string.IsNullOrEmpty(Model.Carrier) ? "—" : Model.Carrier) · @Ghaforv3.Helpers.Site.ModeLabel(Model.ShippingMode)</p>
+            @if (!string.IsNullOrEmpty(Model.ShippingNote)) { <p class="muted">توضیح شما: @Model.ShippingNote</p> }
         </section>
+        @if (Model.Status == 4 && Model.Payments.Any(p => p.IsSuccess))
+        {
+            var paidAmount = Ghaforv3.Helpers.OrderService.PaidAmount(Model);
+            var refunded = Model.RefundedAmount ?? 0;
+            <section class="co-box">
+                <h2>عودت وجه</h2>
+                @if (refunded >= paidAmount)
+                {
+                    <p>مبلغ <b>@Fa.Money(refunded) تومان</b> به شما عودت داده شد.@(Model.RefundedAt.HasValue ? " (" + Fa.Stamp(Model.RefundedAt.Value) + ")" : "")</p>
+                    if (!string.IsNullOrEmpty(Model.RefundRef)) { <p class="muted">کد پیگیری عودت: @Fa.Digits(Model.RefundRef)</p> }
+                }
+                else if (refunded > 0)
+                {
+                    <p>مبلغ <b>@Fa.Money(refunded) تومان</b> از <b>@Fa.Money(paidAmount) تومان</b> عودت داده شده؛ باقی‌مانده در حال پیگیری است.</p>
+                }
+                else
+                {
+                    <p>این سفارش لغو شده و مبلغ پرداختی شما (@Fa.Money(paidAmount) تومان) توسط پشتیبانی عودت داده می‌شود. اگر نیاز به پیگیری داشتی با پشتیبانی تماس بگیر.</p>
+                }
+            </section>
+        }
         @if (Model.Payments.Any(p => p.IsSuccess))
         {
             <section class="co-box"><h2>پرداخت</h2>

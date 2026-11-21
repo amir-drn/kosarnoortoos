@@ -9,11 +9,11 @@
         </div>
         <div class="grow">
             <b>@(c.Title)</b>
-            <small class="muted">@(c.Slug) · @(c.Count) محصول</small>
+            <small class="muted"><bdi dir="ltr">@(c.Slug)</bdi> · @(c.Count) محصول</small>
             @if (!c.IsActive) { <span class="a-badge off">غیرفعال</span> }
             <div class="acts">
                 <a class="a-btn sm" href="@Url.Action("Edit", "AdminCategories", new { id = c.Id })">ویرایش</a>
-                @using (Html.BeginForm("Delete", "AdminCategories", new { id = c.Id }, FormMethod.Post, new { data_confirm = "این دسته حذف شود؟", data_ajax = "1", data_remove = ".a-item" }))
+                @using (Html.BeginForm("Delete", "AdminCategories", new { id = c.Id }, FormMethod.Post, new { data_confirm = "این دسته حذف شود؟" }))
                 {
                     @Html.AntiForgeryToken()
                     <button class="a-btn sm danger" type="submit">حذف</button>

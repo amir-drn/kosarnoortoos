@@ -29,7 +29,7 @@ else if (mode == "footer")
 }
 else
 {
-    foreach (var c in Model.Take(4))
+    foreach (var c in Model.Take(0))
     {
         <a href="@Url.Action("Index", "Products", new { category = c.Slug })">@c.Title</a>
     }

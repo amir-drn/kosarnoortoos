@@ -7,6 +7,7 @@
     {
         <a class="@(Model.Status == s ? "on" : "")" href="@Url.Action("Index", "AdminOrders", new { status = (int)s })">@Ghaforv3.Models.AdminLabels.Order(s)</a>
     }
+    <a class="@(Model.Refund ? "on" : "")" href="@Url.Action("Index", "AdminOrders", new { refund = true })">نیازمند عودت</a>
 </nav>
 
 @if (Model.Items.Count == 0) { <p class="muted">سفارشی پیدا نشد.</p> }
@@ -15,6 +16,8 @@
     <a class="a-row" href="@Url.Action("Details", "AdminOrders", new { id = o.Id })">
         <span class="grow"><b>#@(o.Id)</b> · @(o.Customer)<br /><small class="muted">@(o.CreatedAt.ToString("yyyy/MM/dd HH:mm")) · @(o.Total.ToString("N0")) تومان</small></span>
         <span class="a-badge">@Ghaforv3.Models.AdminLabels.Order(o.Status)</span>
+        @if (o.RefundDue > 0) { <span class="a-badge off">نیازمند عودت @Fa.Money(o.RefundDue)</span> }
+        else if (o.Status == 4 && o.Refunded > 0) { <span class="a-badge ok">عودت شد</span> }
     </a>
 }
 @Html.Partial("_AdminPager", Model)

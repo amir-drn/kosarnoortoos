@@ -1,6 +1,0 @@
-﻿@model Ghaforv3.Models.ProductListViewModel
-<a class="chip @(string.IsNullOrEmpty(Model.Category) ? "active" : "")" href="@Url.Action("Index", "Products", new { q = Model.Q, sort = Model.Sort })">همه</a>
-@foreach (var c in Model.Categories)
-{
-    <a class="chip @(Model.Category == c.Slug ? "active" : "")" href="@Url.Action("Index", "Products", new { category = c.Slug, q = Model.Q, sort = Model.Sort })">@(c.Title)</a>
-}

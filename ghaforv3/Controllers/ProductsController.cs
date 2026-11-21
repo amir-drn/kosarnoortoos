@@ -68,9 +68,6 @@ namespace Ghaforv3.Controllers
                 MinPrice = min, MaxPrice = max, InStock = instock,
                 Q = q, Sort = sort, Page = page, TotalPages = totalPages, TotalCount = total
             };
-
-            // درخواست AJAX (ajax-site.js هنگام فیلتر/مرتب‌سازی/صفحه‌بندی): فقط بخش‌های عوض‌شده، نه کل صفحه
-            if (Request.IsAjaxRequest()) return PartialView("_ShopAjax", vm);
             return View(vm);
         }
 
@@ -83,7 +80,7 @@ namespace Ghaforv3.Controllers
                 .Select(p => new { p.Title, p.Slug, p.Price, p.ImageUrl }).ToList();
             var items = rows.Select(p => new
             {
-                title = p.Title,
+                title = Ghaforv3.Helpers.Fa.Text(p.Title),
                 url = Url.Action("Details", "Products", new { slug = p.Slug }),
                 price = Ghaforv3.Helpers.Fa.Money(p.Price),
                 img = string.IsNullOrEmpty(p.ImageUrl) ? null : Url.Content(p.ImageUrl)

@@ -30,6 +30,16 @@ namespace Ghaforv3.Models
         public decimal Subtotal { get; set; }
         public decimal Shipping { get; set; }
         public decimal Total { get; set; }
+        // ارسال
+        public byte ShipMode { get; set; }
+        public string Carrier { get; set; }
+        public string ShipNote { get; set; }
+        public bool IsFree { get; set; }
+        public bool PrepayEnabled { get; set; }
+        public bool PostpayEnabled { get; set; }
+        public decimal PrepayFee { get; set; }
+        public List<string> Carriers { get; set; }
+        public string ShippingInfo { get; set; }
     }
 
     // ---------- حساب کاربری ----------
@@ -71,6 +81,17 @@ namespace Ghaforv3.Models
         public int Id { get; set; }
         [Required(ErrorMessage = "عنوان را وارد کن"), StringLength(100), Display(Name = "عنوان برند")] public string Title { get; set; }
         [Required(ErrorMessage = "Slug را وارد کن"), StringLength(120), RegularExpression("^[a-z0-9-]+$", ErrorMessage = "فقط حروف کوچک انگلیسی، عدد و خط تیره"), Display(Name = "Slug (آدرس لاتین)")] public string Slug { get; set; }
+    }
+
+    // تنظیمات ارسال (پنل مدیریت ▸ تنظیمات ارسال)
+    public class ShippingSettingsVm
+    {
+        [StringLength(15), Display(Name = "هزینهٔ پیش‌کرایه (تومان)")] public string ShippingFee { get; set; }
+        [StringLength(15), Display(Name = "ارسال رایگان از مبلغ (تومان)")] public string FreeShippingFrom { get; set; }
+        [Display(Name = "گزینهٔ «پیش‌کرایه» فعال باشد")] public bool Prepay { get; set; }
+        [Display(Name = "گزینهٔ «پس‌کرایه» فعال باشد")] public bool Postpay { get; set; }
+        [StringLength(600), Display(Name = "شرکت‌های حمل (با ویرگول یا خط جدید جدا کن)")] public string Carriers { get; set; }
+        [StringLength(500), Display(Name = "توضیحات ارسال (به مشتری نشان داده می‌شود)")] public string ShippingInfo { get; set; }
     }
 
     public class ProductImagesVm

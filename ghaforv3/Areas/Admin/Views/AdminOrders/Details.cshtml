@@ -9,16 +9,92 @@
     <p><a class="a-btn sm" target="_blank" rel="noopener" href="@Url.Action("Invoice", "AdminOrders", new { id = Model.Id })">🧾 فاکتور / ذخیره PDF</a></p>
 </div>
 
-<h2 class="a-h">اقلام</h2>
-@foreach (var i in Model.Items)
-{
-    <div class="a-row"><span class="grow">@(i.Title) × @(i.Quantity)@if (!string.IsNullOrEmpty(i.BodyColor) || !string.IsNullOrEmpty(i.LightColor)) { <br /><small class="muted">@Ghaforv3.Models.ProductOptions.Describe(i.BodyColor, i.LightColor)</small> }</span><b>@((i.UnitPrice * i.Quantity).ToString("N0"))</b></div>
-}
-<div class="a-row total"><span class="grow">جمع کل</span><b>@(Model.Total.ToString("N0")) تومان</b></div>
+<h2 class="a-h">اقلام سفارش <span class="a-count">@Fa.Num(Model.Items.Count) ردیف · @Fa.Num(Model.Items.Sum(x => x.Quantity)) عدد</span></h2>
+<div class="a-items">
+    @foreach (var i in Model.Items)
+    {
+        <div class="a-oi">
+            <a class="a-oi-img" href="@Url.Action("Edit", "AdminProducts", new { id = i.ProductId })" title="ویرایش محصول">
+                @if (!string.IsNullOrEmpty(i.ImageUrl)) { <img src="@Url.Content(i.ImageUrl)" alt="" loading="lazy" /> } else { <span>📦</span> }
+            </a>
+            <div class="a-oi-info">
+                <b>@(i.Title)</b>
+                @if (!string.IsNullOrEmpty(i.BodyColor) || !string.IsNullOrEmpty(i.LightColor))
+                {
+                    <span class="a-opts">
+                        @if (!string.IsNullOrEmpty(i.BodyColor)) { <span class="a-opt"><i class="dot" style="--c:@Ghaforv3.Models.ProductOptions.Swatch(i.BodyColor, false)"></i>بدنه: @i.BodyColor</span> }
+                        @if (!string.IsNullOrEmpty(i.LightColor)) { <span class="a-opt"><i class="dot light" style="--c:@Ghaforv3.Models.ProductOptions.Swatch(i.LightColor, true)"></i>نور: @i.LightColor</span> }
+                    </span>
+                }
+                <small class="muted">قیمت واحد: @Fa.Money(i.UnitPrice) تومان</small>
+            </div>
+            <div class="a-oi-qty"><span class="q">@Fa.Num(i.Quantity)</span><small>عدد</small></div>
+            <div class="a-oi-total"><b>@Fa.Money(i.UnitPrice * i.Quantity)</b><small>تومان</small></div>
+        </div>
+    }
+</div>
+<div class="a-row"><span class="grow">هزینهٔ ارسال</span><b>@(Model.ShippingMode == 2 ? "رایگان" : Model.ShippingMode == 1 ? "پس‌کرایه (مشتری هنگام تحویل می‌پردازد)" : Fa.Money(Model.ShippingCost) + " تومان")</b></div>
+<div class="a-row total"><span class="grow">مبلغ کل سفارش</span><b>@Fa.Money(Model.Total) تومان</b></div>
 
-@if (Model.RefundNeeded)
+<h2 class="a-h">ارسال</h2>
+<div class="a-card">
+    <p><b>نوع کرایه:</b> @Ghaforv3.Helpers.Site.ModeLabel(Model.ShippingMode)</p>
+    <p><b>شرکت حمل انتخابی مشتری:</b> @(string.IsNullOrEmpty(Model.Carrier) ? "—" : Model.Carrier)</p>
+    @if (!string.IsNullOrEmpty(Model.ShippingNote)) { <p><b>توضیح مشتری:</b> @Model.ShippingNote</p> }
+    @if (!string.IsNullOrEmpty(Model.TrackingCode))
+    {
+        <p><b>کد رهگیری ثبت‌شده:</b> <code dir="ltr">@Model.TrackingCode</code> · @Model.TrackingCarrier@(Model.ShippedAt.HasValue ? " · " + Fa.Stamp(Model.ShippedAt.Value) : "")</p>
+    }
+</div>
+@if (Model.Status >= 1 && Model.Status <= 3)
 {
-    <div class="a-flash err">این سفارش لغو شده ولی پرداخت موفق دارد؛ مبلغ را به مشتری برگردان.</div>
+    using (Html.BeginForm("Ship", "AdminOrders", FormMethod.Post, new { @class = "a-form" }))
+    {
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@(Model.Id)" />
+        <div class="f">
+            <label>شرکت حمل</label>
+            <select name="carrier" required>
+                <option value="">انتخاب کن...</option>
+                @{ var carriers = Ghaforv3.Helpers.Site.Carriers; var selected = !string.IsNullOrEmpty(Model.TrackingCarrier) ? Model.TrackingCarrier : Model.Carrier; }
+                @foreach (var c in carriers) { <option value="@c" @(selected == c ? "selected" : "")>@c</option> }
+                @if (!string.IsNullOrEmpty(selected) && !carriers.Contains(selected)) { <option value="@selected" selected>@selected</option> }
+                <option value="سایر">سایر</option>
+            </select>
+        </div>
+        <div class="f"><label>کد رهگیری</label><input type="text" name="trackingCode" dir="ltr" maxlength="100" value="@Model.TrackingCode" required /></div>
+        <button class="a-btn" type="submit">@(Model.Status == 1 ? "ثبت کد رهگیری و تغییر وضعیت به «ارسال‌شده»" : "به‌روزرسانی کد رهگیری")</button>
+    }
+}
+
+@if (Model.Status == 4 && Model.Paid > 0)
+{
+    <h2 class="a-h">عودت وجه</h2>
+    <div class="a-row"><span class="grow">پرداخت‌شده</span><b>@Fa.Money(Model.Paid) تومان</b></div>
+    <div class="a-row"><span class="grow">عودت‌شده</span><b>@Fa.Money(Model.Refunded) تومان</b></div>
+    <div class="a-row total"><span class="grow">باقی‌مانده برای عودت</span><b>@Fa.Money(Model.RefundDue) تومان</b></div>
+    if (Model.RefundDue > 0)
+    {
+        <div class="a-flash err">این سفارش لغو شده ولی پرداخت موفق دارد. ابتدا مبلغ را از پنل درگاه/بانک به مشتری برگردان، سپس اینجا ثبت کن.</div>
+        using (Html.BeginForm("Refund", "AdminOrders", FormMethod.Post, new { @class = "a-form" }))
+        {
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@(Model.Id)" />
+            <div class="f"><label>مبلغ عودت (تومان)</label><input type="text" name="amount" inputmode="numeric" dir="ltr" value="@(decimal.Round(Model.RefundDue, 0).ToString("0", System.Globalization.CultureInfo.InvariantCulture))" required /></div>
+            <div class="f"><label>کد پیگیری / شمارهٔ تراکنش عودت</label><input type="text" name="refundRef" maxlength="100" dir="ltr" required /></div>
+            <div class="f"><label>توضیحات (اختیاری)</label><input type="text" name="note" maxlength="300" placeholder="مثلاً: برگشت به کارت مشتری از پنل زرین‌پال" /></div>
+            <button class="a-btn" type="submit">ثبت عودت وجه</button>
+        }
+    }
+    else
+    {
+        <div class="a-flash ok">مبلغ این سفارش کامل عودت داده شده است.</div>
+    }
+    if (!string.IsNullOrEmpty(Model.RefundNote))
+    {
+        <h3 class="a-h">گزارش عودت‌ها</h3>
+        <pre class="a-log">@Model.RefundNote</pre>
+    }
 }
 @if (Model.PaymentLines != null && Model.PaymentLines.Count > 0)
 {

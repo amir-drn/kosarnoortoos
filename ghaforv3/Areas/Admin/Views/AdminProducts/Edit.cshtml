@@ -40,7 +40,7 @@
         <small class="muted">jpg / png / webp، حداکثر ۲ مگابایت. پیشنهاد: ۶۰۰×۶۰۰</small>
         @if (Model.Id != 0 && !string.IsNullOrEmpty(Model.ImageUrl))
         {
-            <button class="a-btn sm danger" type="submit" formaction="@Url.Action("DeleteMainImage", "AdminProducts")" formnovalidate data-confirm="عکس اصلی این محصول حذف شود؟" data-ajax data-fields="Id" data-remove=".prev,this" data-clear="#ImageUrl">🗑 حذف عکس اصلی</button>
+            <button class="a-btn sm danger" type="submit" formaction="@Url.Action("DeleteMainImage", "AdminProducts")" formnovalidate data-confirm="عکس اصلی این محصول حذف شود؟">🗑 حذف عکس اصلی</button>
         }
     </div>
 

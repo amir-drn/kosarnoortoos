@@ -16,11 +16,15 @@ namespace Ghaforv3.Helpers
             return sb.ToString();
         }
 
-        public static string Num(long n) { return Digits(n.ToString("N0", CultureInfo.InvariantCulture).Replace(",", "\u066C")); }
+        // هر متن دلخواه (مثل اسم محصول): همهٔ رقم‌های انگلیسی → فارسی. مثلاً «پرژکتور 960 (12x80)» → «پرژکتور ۹۶۰ (۱۲x۸۰)»
+        // برای متن HTML از این استفاده نکن (صفحه‌ها خودکار با PersianDigitsAttribute تبدیل می‌شوند).
+        public static string Text(string s) { return Digits(s); }
+
+        public static string Num(long n) { return Digits(n.ToString("N0", CultureInfo.InvariantCulture)); }
 
         public static string Money(decimal d)
         {
-            return Digits(decimal.Round(d, 0).ToString("N0", CultureInfo.InvariantCulture).Replace(",", "\u066C"));
+            return Digits(decimal.Round(d, 0).ToString("N0", CultureInfo.InvariantCulture));
         }
 
         private static readonly string[] Ones = { "", "یک", "دو", "سه", "چهار", "پنج", "شش", "هفت", "هشت", "نه", "ده", "یازده", "دوازده", "سیزده", "چهارده", "پانزده", "شانزده", "هفده", "هجده", "نوزده" };
