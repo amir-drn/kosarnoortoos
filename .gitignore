@@ -1,7 +1,4 @@
 # --- اطلاعات حساس ---
-web.config
-Web.*.config
-!Web.config.example
 *.pfx
 *.pubxml
 *.pubxml.user
@@ -22,6 +19,7 @@ Content/Images/*
 Content/Uploads/*
 !Content/Images/.gitkeep
 !Content/Uploads/.gitkeep
+/ghaforv3/
 
 # --- Visual Studio ---
 .vs/
