@@ -16,7 +16,7 @@ else
                 <div class="cinfo">
                     <b>سفارش #@Fa.Num(o.Id)</b>
                     <small class="muted">@Fa.Stamp(o.CreatedAt) · @Fa.Num(o.OrderItems.Sum(i => i.Quantity)) کالا</small>
-                    <div class="crow"><span class="st st@(o.Status)">@Ghaforv3.Models.AdminLabels.Order(o.Status)</span><b>@Fa.Money(o.TotalAmount) تومان</b></div>
+                    <div class="crow">@{ var co = Ghaforv3.Helpers.OrderService.IsCustomOnly(o); }<span class="st st@(o.Status)">@Ghaforv3.Models.AdminLabels.OrderFor(o.Status, co)</span><b>@(co ? "سفارشی (بدون پرداخت)" : Fa.Money(o.TotalAmount) + " تومان")</b></div>
                 </div>
             </a>
         }

@@ -33,7 +33,7 @@
 
 <div class="pd">
 <section class="gallery" data-zoom>
-    @if (discount > 0) { <span class="badge">@Fa.Num(discount)٪ تخفیف</span> }
+    @if (discount > 0 || p.HasOptionDiscount) { <span class="badge" @(discount > 0 ? "" : "data-opt-only")>@Fa.Num(discount)٪ تخفیف</span> }
     <div class="slides" id="slides" tabindex="0" aria-label="گالری عکس محصول">
         @if (images.Count == 0)
         {
@@ -56,7 +56,9 @@
 
     <div class="price-lg" data-base="@decimal.Round(p.Price, 0).ToString("0", System.Globalization.CultureInfo.InvariantCulture)">
         @if (p.OldPrice.HasValue) { <del>@Fa.Money(p.OldPrice.Value)</del> }
+        <span class="opt-old" hidden></span>
         <b>@Fa.Money(p.Price)</b> <span>تومان</span> <small class="muted">@(p.Unit)</small>
+        <div class="price-custom" hidden><strong>@Ghaforv3.Helpers.Site.CustomPriceText</strong></div>
     </div>
 
     @if (p.Stock <= 0)
@@ -83,7 +85,8 @@
                     @foreach (var c in bodyList)
                     {
                         var dl = c.DeltaFrom(p.Price);
-                        <label class="swatch"><input type="radio" name="bodyColor" value="@c.Name" data-delta="@decimal.Round(dl, 0).ToString("0", System.Globalization.CultureInfo.InvariantCulture)" @(bodyList.Count == 1 ? "checked" : "") /><span class="chip-o"><span class="dot" style="--c:@Ghaforv3.Models.ProductOptions.Swatch(c.Name, false)"></span><span class="nm">@c.Name</span>@if (dl != 0) { <span class="od">@(dl > 0 ? "+" : "−")@Fa.Money(Math.Abs(dl))</span> }</span></label>
+                        var dc = (c.Absolute.HasValue && c.OldPrice.HasValue) ? c.OldPrice.Value - c.Absolute.Value : 0m;
+                        <label class="swatch"><input type="radio" name="bodyColor" value="@c.Name" data-delta="@decimal.Round(dl, 0).ToString("0", System.Globalization.CultureInfo.InvariantCulture)" data-disc="@decimal.Round(dc, 0).ToString("0", System.Globalization.CultureInfo.InvariantCulture)" data-custom="@(c.IsCustom ? "1" : "0")" @(bodyList.Count == 1 ? "checked" : "") /><span class="chip-o"><span class="dot" style="--c:@Ghaforv3.Models.ProductOptions.Swatch(c.Name, false)"></span><span class="nm">@c.Name</span>@if (c.IsCustom) { <span class="od">@Ghaforv3.Helpers.Site.CustomPriceText</span> } else if (dc > 0) { <span class="od off">@Fa.Num((long)(100 - c.Absolute.Value * 100 / c.OldPrice.Value))٪ تخفیف</span> } else if (dl != 0) { <span class="od">@(dl > 0 ? "+" : "−")@Fa.Money(Math.Abs(dl))</span> }</span></label>
                     }
                 </div>
             </fieldset>
@@ -96,7 +99,8 @@
                     @foreach (var c in lightList)
                     {
                         var dl = c.DeltaFrom(p.Price);
-                        <label class="swatch"><input type="radio" name="lightColor" value="@c.Name" data-delta="@decimal.Round(dl, 0).ToString("0", System.Globalization.CultureInfo.InvariantCulture)" @(lightList.Count == 1 ? "checked" : "") /><span class="chip-o"><span class="dot light" style="--c:@Ghaforv3.Models.ProductOptions.Swatch(c.Name, true)"></span><span class="nm">@c.Name</span>@if (dl != 0) { <span class="od">@(dl > 0 ? "+" : "−")@Fa.Money(Math.Abs(dl))</span> }</span></label>
+                        var dc = (c.Absolute.HasValue && c.OldPrice.HasValue) ? c.OldPrice.Value - c.Absolute.Value : 0m;
+                        <label class="swatch"><input type="radio" name="lightColor" value="@c.Name" data-delta="@decimal.Round(dl, 0).ToString("0", System.Globalization.CultureInfo.InvariantCulture)" data-disc="@decimal.Round(dc, 0).ToString("0", System.Globalization.CultureInfo.InvariantCulture)" data-custom="@(c.IsCustom ? "1" : "0")" @(lightList.Count == 1 ? "checked" : "") /><span class="chip-o"><span class="dot light" style="--c:@Ghaforv3.Models.ProductOptions.Swatch(c.Name, true)"></span><span class="nm">@c.Name</span>@if (c.IsCustom) { <span class="od">@Ghaforv3.Helpers.Site.CustomPriceText</span> } else if (dc > 0) { <span class="od off">@Fa.Num((long)(100 - c.Absolute.Value * 100 / c.OldPrice.Value))٪ تخفیف</span> } else if (dl != 0) { <span class="od">@(dl > 0 ? "+" : "−")@Fa.Money(Math.Abs(dl))</span> }</span></label>
                     }
                 </div>
             </fieldset>

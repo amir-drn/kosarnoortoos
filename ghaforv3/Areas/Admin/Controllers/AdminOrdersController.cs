@@ -11,10 +11,11 @@ namespace Ghaforv3.Areas.Admin.Controllers
     {
         private const int PageSize = 10;
 
-        public ActionResult Index(int? status, bool refund = false, int page = 1)
+        public ActionResult Index(int? status, bool refund = false, bool custom = false, int page = 1)
         {
             IQueryable<Order> query = db.Orders;
             if (refund) query = OrderService.NeedingRefund(query);
+            if (custom) query = query.Where(o => o.OrderItems.Any(i => i.IsCustom));
             if (status.HasValue && status.Value >= 0 && status.Value <= 4) { byte s = (byte)status.Value; query = query.Where(o => o.Status == s); }
             int total = query.Count();
             int pages = (int)Math.Ceiling(total / (double)PageSize);
@@ -24,9 +25,11 @@ namespace Ghaforv3.Areas.Admin.Controllers
                 {
                     Id = o.Id, Customer = o.User.FullName, Total = o.TotalAmount, Status = o.Status, CreatedAt = o.CreatedAt,
                     Paid = o.Payments.Where(p => p.IsSuccess).Sum(p => (decimal?)p.Amount) ?? 0,
-                    Refunded = o.RefundedAmount ?? 0
+                    Refunded = o.RefundedAmount ?? 0,
+                    HasCustom = o.OrderItems.Any(i => i.IsCustom),
+                    CustomOnly = o.TotalAmount == 0 && o.OrderItems.Any(i => i.IsCustom)
                 }).ToList();
-            return View(new PagedVm<OrderRow> { Items = rows, Page = page, Pages = pages, Total = total, Status = status, Refund = refund });
+            return View(new PagedVm<OrderRow> { Items = rows, Page = page, Pages = pages, Total = total, Status = status, Refund = refund, Custom = custom });
         }
 
         // فاکتور قابل چاپ / ذخیره به‌صورت PDF
@@ -45,13 +48,15 @@ namespace Ghaforv3.Areas.Admin.Controllers
             return View(new OrderDetailsVm
             {
                 Id = o.Id, Customer = o.User.FullName, Mobile = o.User.Mobile,
+                HasCustom = o.OrderItems.Any(i => i.IsCustom), CustomOnly = OrderService.IsCustomOnly(o),
                 Receiver = o.Address.Receiver, Phone = o.Address.Phone,
                 Address = o.Address.Province + "، " + o.Address.City + "، " + o.Address.Details,
                 Status = o.Status, Total = o.TotalAmount, CreatedAt = o.CreatedAt,
                 Items = o.OrderItems.OrderBy(i => i.Id).Select(i => new OrderItemRow
                 {
                     Title = i.Title, UnitPrice = i.UnitPrice, Quantity = i.Quantity, BodyColor = i.BodyColor, LightColor = i.LightColor,
-                    ProductId = i.ProductId, ImageUrl = i.Product == null ? null : i.Product.ImageUrl
+                    ProductId = i.ProductId, ImageUrl = i.Product == null ? null : i.Product.ImageUrl,
+                    IsCustom = i.IsCustom, CustomNote = i.CustomNote
                 }).ToList(),
                 ShippingMode = o.ShippingMode, ShippingCost = o.ShippingCost ?? 0, Carrier = o.Carrier, ShippingNote = o.ShippingNote,
                 TrackingCode = o.TrackingCode, TrackingCarrier = o.TrackingCarrier, ShippedAt = o.ShippedAt,
@@ -80,7 +85,8 @@ namespace Ghaforv3.Areas.Admin.Controllers
             if (o == null) return HttpNotFound();
             Func<string, ActionResult> fail = msg => { TempData["err"] = msg; return RedirectToAction("Details", new { id }); };
 
-            if (o.Status == OrderService.Pending || o.Status == OrderService.Canceled)
+            bool customOnly = o.Status == OrderService.Pending && OrderService.IsCustomOnly(db, o);     // سفارش فقط-سفارشی پرداخت ندارد
+            if ((o.Status == OrderService.Pending && !customOnly) || o.Status == OrderService.Canceled)
                 return fail("فقط سفارش پرداخت‌شده قابل ارسال است");
             carrier = (carrier ?? "").Trim();
             if (carrier.Length == 0 || carrier.Length > 60) return fail("شرکت حمل را انتخاب کن");
@@ -91,7 +97,7 @@ namespace Ghaforv3.Areas.Admin.Controllers
             o.TrackingCarrier = carrier;
             o.TrackingCode = code;
             if (!o.ShippedAt.HasValue) o.ShippedAt = DateTime.Now;
-            if (o.Status == OrderService.Paid) o.Status = OrderService.Shipped;
+            if (o.Status == OrderService.Paid || customOnly) o.Status = OrderService.Shipped;
             db.SaveChanges();
             TempData["ok"] = "کد رهگیری ثبت شد و مشتری آن را در صفحهٔ سفارش می‌بیند";
             return RedirectToAction("Details", new { id });

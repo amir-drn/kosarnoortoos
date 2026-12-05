@@ -1,6 +1,13 @@
 ﻿@model Ghaforv3.Models.OrderDetailsVm
 @{ Layout = "~/Views/Shared/_AdminLayout.cshtml"; ViewBag.Title = "سفارش #" + Model.Id; }
 
+@if (Model.HasCustom)
+{
+    <div class="a-flash err">☎ این سفارش کالای سفارشی دارد@(Model.CustomOnly ? " و مبلغی از مشتری دریافت نشده" : " (مبلغ سایر اقلام آنلاین پرداخت می‌شود، کالای سفارشی جدا حساب نمی‌شود)")؛ لطفاً با مشتری تماس بگیرید:
+        <a href="tel:@(Model.Mobile)" dir="ltr"><b>@(Model.Mobile)</b></a>
+        @if (!string.IsNullOrEmpty(Model.Phone) && Model.Phone != Model.Mobile) { <text> · شمارهٔ گیرنده: </text><a href="tel:@(Model.Phone)" dir="ltr"><b>@(Model.Phone)</b></a> }
+    </div>
+}
 <div class="a-card">
     <p><b>مشتری:</b> @(Model.Customer) (@(Model.Mobile))</p>
     <p><b>گیرنده:</b> @(Model.Receiver) · @(Model.Phone)</p>
@@ -26,10 +33,15 @@
                         @if (!string.IsNullOrEmpty(i.LightColor)) { <span class="a-opt"><i class="dot light" style="--c:@Ghaforv3.Models.ProductOptions.Swatch(i.LightColor, true)"></i>نور: @i.LightColor</span> }
                     </span>
                 }
-                <small class="muted">قیمت واحد: @Fa.Money(i.UnitPrice) تومان</small>
+                @if (i.IsCustom)
+                {
+                    <span class="a-badge warn">☎ کالای سفارشی؛ مبلغی دریافت نشده</span>
+                    @if (!string.IsNullOrEmpty(i.CustomNote)) { <small class="muted">متن ثبت‌شده روی فاکتور: @i.CustomNote</small> }
+                }
+                else { <small class="muted">قیمت واحد: @Fa.Money(i.UnitPrice) تومان</small> }
             </div>
             <div class="a-oi-qty"><span class="q">@Fa.Num(i.Quantity)</span><small>عدد</small></div>
-            <div class="a-oi-total"><b>@Fa.Money(i.UnitPrice * i.Quantity)</b><small>تومان</small></div>
+            <div class="a-oi-total">@if (i.IsCustom) { <b>سفارشی</b> } else { <b>@Fa.Money(i.UnitPrice * i.Quantity)</b><small>تومان</small> }</div>
         </div>
     }
 </div>
@@ -46,7 +58,7 @@
         <p><b>کد رهگیری ثبت‌شده:</b> <code dir="ltr">@Model.TrackingCode</code> · @Model.TrackingCarrier@(Model.ShippedAt.HasValue ? " · " + Fa.Stamp(Model.ShippedAt.Value) : "")</p>
     }
 </div>
-@if (Model.Status >= 1 && Model.Status <= 3)
+@if ((Model.Status >= 1 && Model.Status <= 3) || (Model.Status == 0 && Model.CustomOnly))
 {
     using (Html.BeginForm("Ship", "AdminOrders", FormMethod.Post, new { @class = "a-form" }))
     {
@@ -63,7 +75,7 @@
             </select>
         </div>
         <div class="f"><label>کد رهگیری</label><input type="text" name="trackingCode" dir="ltr" maxlength="100" value="@Model.TrackingCode" required /></div>
-        <button class="a-btn" type="submit">@(Model.Status == 1 ? "ثبت کد رهگیری و تغییر وضعیت به «ارسال‌شده»" : "به‌روزرسانی کد رهگیری")</button>
+        <button class="a-btn" type="submit">@(Model.Status <= 1 ? "ثبت کد رهگیری و تغییر وضعیت به «ارسال‌شده»" : "به‌روزرسانی کد رهگیری")</button>
     }
 }
 

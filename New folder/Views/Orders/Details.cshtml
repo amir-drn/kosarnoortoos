@@ -1,0 +1,115 @@
+﻿@model Ghaforv3.Models.Order
+@{ ViewBag.Title = "سفارش #" + Fa.Num(Model.Id); ViewBag.NoIndex = true;
+   bool pending = Model.Status == 0;
+   var deadline = Model.CreatedAt.AddMinutes(Ghaforv3.Helpers.Site.ReserveMinutes); }
+
+<div class="page-head"><h1>سفارش #@Fa.Num(Model.Id)</h1><span class="st st@(Model.Status)">@Ghaforv3.Models.AdminLabels.Order(Model.Status)</span></div>
+@if (TempData["ok"] != null) { <div class="flash ok">@TempData["ok"]</div> }
+@if (TempData["err"] != null) { <div class="flash err">@TempData["err"]</div> }
+
+@if (Model.Status != 4)
+{
+    <ol class="steps" aria-label="مراحل سفارش">
+        <li class="done">ثبت سفارش</li>
+        <li class="@(Model.Status >= 1 ? "done" : "cur")">پرداخت</li>
+        <li class="@(Model.Status >= 2 ? "done" : Model.Status == 1 ? "cur" : "")">ارسال</li>
+        <li class="@(Model.Status >= 3 ? "done" : Model.Status == 2 ? "cur" : "")">تحویل</li>
+    </ol>
+}
+
+@if (!string.IsNullOrEmpty(Model.TrackingCode))
+{
+    var trackUrl = Ghaforv3.Helpers.OrderService.TrackingUrl(Model.TrackingCarrier, Model.TrackingCode);
+    <section class="co-box track">
+        <h2>🚚 رهگیری مرسوله</h2>
+        <p>شرکت حمل: <b>@(string.IsNullOrEmpty(Model.TrackingCarrier) ? "—" : Model.TrackingCarrier)</b>@(Model.ShippedAt.HasValue ? " · ارسال‌شده در " + Fa.Date(Model.ShippedAt.Value) : "")</p>
+        <div class="track-code">
+            <code dir="ltr">@Model.TrackingCode</code>
+            <button type="button" class="btn sm light" data-copy="@Model.TrackingCode">کپی کد</button>
+            @if (trackUrl != null) { <a class="btn sm" target="_blank" rel="noopener" href="@trackUrl">پیگیری در سایت @Model.TrackingCarrier</a> }
+        </div>
+        @if (trackUrl == null) { <small class="muted">برای پیگیری، کد را در سایت یا اپلیکیشن شرکت حمل وارد کن.</small> }
+    </section>
+}
+
+<div class="cart-wrap checkout">
+    <div class="co-main">
+        <section class="co-box">
+            <h2>اقلام</h2>
+            @foreach (var i in Model.OrderItems.OrderBy(x => x.Id))
+            {
+                <div class="oi">
+                    <div class="oi-img">@if (i.Product != null && !string.IsNullOrEmpty(i.Product.ImageUrl)) { <img src="@Url.Content(i.Product.ImageUrl)" alt="" loading="lazy" /> } else { <span>📦</span> }</div>
+                    <div class="oi-info">
+                        <b>@(i.Title)</b>
+                        @if (!string.IsNullOrEmpty(i.BodyColor) || !string.IsNullOrEmpty(i.LightColor)) { <small class="muted">@Ghaforv3.Models.ProductOptions.Describe(i.BodyColor, i.LightColor)</small> }
+                        <small class="muted">قیمت واحد: @Fa.Money(i.UnitPrice) تومان</small>
+                    </div>
+                    <div class="oi-qty" title="تعداد">× @Fa.Num(i.Quantity)</div>
+                    <div class="oi-total">@Fa.Money(i.UnitPrice * i.Quantity)</div>
+                </div>
+            }
+        </section>
+        <section class="co-box">
+            <h2>تحویل</h2>
+            <p><b>@(Model.Address.Receiver)</b> · @Fa.Digits(Model.Address.Phone)</p>
+            <p class="muted">@(Model.Address.Province)، @(Model.Address.City)، @(Model.Address.Details)</p>
+            @if (!string.IsNullOrEmpty(Model.Address.PostalCode)) { <p class="muted">کد پستی: @Fa.Digits(Model.Address.PostalCode)</p> }
+            <p class="muted">روش ارسال: @(string.IsNullOrEmpty(Model.Carrier) ? "—" : Model.Carrier) · @Ghaforv3.Helpers.Site.ModeLabel(Model.ShippingMode)</p>
+            @if (!string.IsNullOrEmpty(Model.ShippingNote)) { <p class="muted">توضیح شما: @Model.ShippingNote</p> }
+        </section>
+        @if (Model.Status == 4 && Model.Payments.Any(p => p.IsSuccess))
+        {
+            var paidAmount = Ghaforv3.Helpers.OrderService.PaidAmount(Model);
+            var refunded = Model.RefundedAmount ?? 0;
+            <section class="co-box">
+                <h2>عودت وجه</h2>
+                @if (refunded >= paidAmount)
+                {
+                    <p>مبلغ <b>@Fa.Money(refunded) تومان</b> به شما عودت داده شد.@(Model.RefundedAt.HasValue ? " (" + Fa.Stamp(Model.RefundedAt.Value) + ")" : "")</p>
+                    if (!string.IsNullOrEmpty(Model.RefundRef)) { <p class="muted">کد پیگیری عودت: @Fa.Digits(Model.RefundRef)</p> }
+                }
+                else if (refunded > 0)
+                {
+                    <p>مبلغ <b>@Fa.Money(refunded) تومان</b> از <b>@Fa.Money(paidAmount) تومان</b> عودت داده شده؛ باقی‌مانده در حال پیگیری است.</p>
+                }
+                else
+                {
+                    <p>این سفارش لغو شده و مبلغ پرداختی شما (@Fa.Money(paidAmount) تومان) توسط پشتیبانی عودت داده می‌شود. اگر نیاز به پیگیری داشتی با پشتیبانی تماس بگیر.</p>
+                }
+            </section>
+        }
+        @if (Model.Payments.Any(p => p.IsSuccess))
+        {
+            <section class="co-box"><h2>پرداخت</h2>
+                @foreach (var p in Model.Payments.Where(p => p.IsSuccess))
+                {
+                    <p>پرداخت موفق · کد پیگیری <b>@Fa.Digits(p.RefNumber)</b> · @Fa.Stamp(p.CreatedAt)</p>
+                }
+            </section>
+        }
+    </div>
+    <section class="summary">
+        <div class="sum-row"><span>ثبت سفارش</span><b>@Fa.Stamp(Model.CreatedAt)</b></div>
+        <div class="sum-row total"><span>مبلغ کل</span><b>@Fa.Money(Model.TotalAmount) تومان</b></div>
+        @if (Model.Status >= 1 && Model.Status <= 3)
+        {
+            <a class="add-btn center" target="_blank" rel="noopener" href="@Url.Action("Invoice", "Orders", new { id = Model.Id })">🧾 دریافت فاکتور (PDF)</a>
+        }
+        @if (pending)
+        {
+            using (Html.BeginForm("Pay", "Orders", new { id = Model.Id }, FormMethod.Post))
+            {
+                @Html.AntiForgeryToken()
+                <button class="add-btn" type="submit">پرداخت آنلاین ‹</button>
+            }
+            <small class="muted">مهلت پرداخت تا @Fa.Digits(deadline.ToString("HH:mm")) است؛ بعد از آن سفارش لغو می‌شود.</small>
+            using (Html.BeginForm("Cancel", "Orders", new { id = Model.Id }, FormMethod.Post, new { data_confirm = "این سفارش لغو شود؟" }))
+            {
+                @Html.AntiForgeryToken()
+                <button class="add-btn ghost" type="submit">لغو سفارش</button>
+            }
+        }
+    </section>
+</div>
+<p class="center"><a class="muted" href="@Url.Action("Index","Orders")">‹ همهٔ سفارش‌ها</a></p>

@@ -32,7 +32,7 @@
                     <div class="cinfo">
                         <b>سفارش #@Fa.Num(o.Id)</b>
                         <small class="muted">@Fa.Stamp(o.CreatedAt)</small>
-                        <div class="crow"><span class="st st@(o.Status)">@Ghaforv3.Models.AdminLabels.Order(o.Status)</span><b>@Fa.Money(o.Total) تومان</b></div>
+                        <div class="crow"><span class="st st@(o.Status)">@Ghaforv3.Models.AdminLabels.OrderFor(o.Status, o.CustomOnly)</span><b>@(o.CustomOnly ? "سفارشی (بدون پرداخت)" : Fa.Money(o.Total) + " تومان")</b></div>
                     </div>
                 </a>
             }

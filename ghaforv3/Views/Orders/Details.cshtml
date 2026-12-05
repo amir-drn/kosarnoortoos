@@ -1,13 +1,20 @@
 ﻿@model Ghaforv3.Models.Order
 @{ ViewBag.Title = "سفارش #" + Fa.Num(Model.Id); ViewBag.NoIndex = true;
-   bool pending = Model.Status == 0;
+   bool customOnly = Ghaforv3.Helpers.OrderService.IsCustomOnly(Model);
+   bool hasCustom = Model.OrderItems.Any(x => x.IsCustom);
+   bool pending = Model.Status == 0 && !customOnly;
    var deadline = Model.CreatedAt.AddMinutes(Ghaforv3.Helpers.Site.ReserveMinutes); }
 
-<div class="page-head"><h1>سفارش #@Fa.Num(Model.Id)</h1><span class="st st@(Model.Status)">@Ghaforv3.Models.AdminLabels.Order(Model.Status)</span></div>
+<div class="page-head"><h1>سفارش #@Fa.Num(Model.Id)</h1><span class="st st@(Model.Status)">@Ghaforv3.Models.AdminLabels.OrderFor(Model.Status, customOnly)</span></div>
 @if (TempData["ok"] != null) { <div class="flash ok">@TempData["ok"]</div> }
 @if (TempData["err"] != null) { <div class="flash err">@TempData["err"]</div> }
 
-@if (Model.Status != 4)
+@if (hasCustom)
+{
+    <section class="co-box"><h2>☎ کالای سفارشی</h2><p>@Ghaforv3.Helpers.Site.CustomInvoiceText</p></section>
+}
+
+@if (Model.Status != 4 && !customOnly)
 {
     <ol class="steps" aria-label="مراحل سفارش">
         <li class="done">ثبت سفارش</li>
@@ -43,10 +50,11 @@
                     <div class="oi-info">
                         <b>@(i.Title)</b>
                         @if (!string.IsNullOrEmpty(i.BodyColor) || !string.IsNullOrEmpty(i.LightColor)) { <small class="muted">@Ghaforv3.Models.ProductOptions.Describe(i.BodyColor, i.LightColor)</small> }
-                        <small class="muted">قیمت واحد: @Fa.Money(i.UnitPrice) تومان</small>
+                        @if (i.IsCustom) { <small class="custom-tag">☎ @Ghaforv3.Helpers.Site.CustomPriceText</small> }
+                        else { <small class="muted">قیمت واحد: @Fa.Money(i.UnitPrice) تومان</small> }
                     </div>
                     <div class="oi-qty" title="تعداد">× @Fa.Num(i.Quantity)</div>
-                    <div class="oi-total">@Fa.Money(i.UnitPrice * i.Quantity)</div>
+                    <div class="oi-total">@if (i.IsCustom) { <text>سفارشی</text> } else { <text>@Fa.Money(i.UnitPrice * i.Quantity)</text> }</div>
                 </div>
             }
         </section>
@@ -91,10 +99,18 @@
     </div>
     <section class="summary">
         <div class="sum-row"><span>ثبت سفارش</span><b>@Fa.Stamp(Model.CreatedAt)</b></div>
-        <div class="sum-row total"><span>مبلغ کل</span><b>@Fa.Money(Model.TotalAmount) تومان</b></div>
-        @if (Model.Status >= 1 && Model.Status <= 3)
+        <div class="sum-row total"><span>مبلغ کل</span><b>@(customOnly ? "بدون پرداخت آنلاین" : Fa.Money(Model.TotalAmount) + " تومان")</b></div>
+        @if ((Model.Status >= 1 && Model.Status <= 3) || (Model.Status == 0 && customOnly))
         {
             <a class="add-btn center" target="_blank" rel="noopener" href="@Url.Action("Invoice", "Orders", new { id = Model.Id })">🧾 دریافت فاکتور (PDF)</a>
+        }
+        @if (customOnly && Model.Status == 0)
+        {
+            using (Html.BeginForm("Cancel", "Orders", new { id = Model.Id }, FormMethod.Post, new { data_confirm = "این سفارش لغو شود؟" }))
+            {
+                @Html.AntiForgeryToken()
+                <button class="add-btn ghost" type="submit">لغو سفارش</button>
+            }
         }
         @if (pending)
         {

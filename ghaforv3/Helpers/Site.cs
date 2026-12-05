@@ -57,6 +57,15 @@ namespace Ghaforv3.Helpers
         {
             get { return Ghaforv3.Models.ProductOptions.Parse(S("ShippingCarriers", "پست، پست پیشتاز، تیپاکس، ماهکس، چاپار، باربری اتوبوس")); }
         }
+        
+        // ---------- رنگ سفارشی ----------
+        // متنی که به‌جای قیمت نشان داده می‌شود
+        public static string CustomPriceText { get { return S("CustomPriceText", "تماس بگیرید (این کالا به صورت سفارشی عرضه می شود)"); } }
+        // متن توضیح کالای سفارشی: روی فاکتور و صفحهٔ سفارش/سبد/پرداخت
+        public static string CustomInvoiceText
+        {
+            get { return S("CustomInvoiceText", "این کالا سفارشی است؛ مبلغی بابت آن دریافت نشده و همکاران ما برای هماهنگی و اعلام قیمت با شما تماس می‌گیرند."); }
+        }
 
         // از این مبلغ به بالا ارسال رایگان است (۰ = غیرفعال)
         public static bool IsFreeShipping(decimal subtotal) { var f = FreeShippingFrom; return f > 0 && subtotal >= f; }

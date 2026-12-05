@@ -5,6 +5,11 @@
     public static class AdminLabels
     {
         public static string Role(byte r) { return r == 2 ? "سوپر ادمین" : r == 1 ? "ادمین" : "کاربر عادی"; }
+        // برچسب وضعیت با در نظر گرفتن سفارش‌های فقط-سفارشی (بدون مبلغ آنلاین)
+        public static string OrderFor(byte s, bool customOnly)
+        {
+            return s == 0 && customOnly ? "ثبت‌شده؛ منتظر تماس" : Order(s);
+        }
         public static string Order(byte s)
         {
             switch (s)

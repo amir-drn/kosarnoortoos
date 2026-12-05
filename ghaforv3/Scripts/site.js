@@ -364,14 +364,32 @@
     var priceBox = d.querySelector('.price-lg[data-base]');
     function updatePrice() {
         if (!priceBox) return;
-        var base = parseFloat(priceBox.getAttribute('data-base')) || 0, delta = 0;
-        each(d.querySelectorAll('.opt input:checked'), function (i) { delta += parseFloat(i.getAttribute('data-delta')) || 0; });
+        var base = parseFloat(priceBox.getAttribute('data-base')) || 0, delta = 0, disc = 0, custom = false;
+        each(d.querySelectorAll('.opt input:checked'), function (i) {
+            delta += parseFloat(i.getAttribute('data-delta')) || 0;
+            disc += parseFloat(i.getAttribute('data-disc')) || 0;
+            if (i.getAttribute('data-custom') === '1') custom = true;
+        });
+        var price = Math.max(0, base + delta);
         var b = priceBox.querySelector('b');
-        if (b) b.textContent = faNum(Math.max(0, base + delta));
-        var changed = delta !== 0;
+        if (b) b.textContent = faNum(price);
+        // رنگ سفارشی: به‌جای قیمت، متن تنظیم‌شده (مثل «تماس بگیرید») نشان داده می‌شود
+        priceBox.classList.toggle('is-custom', custom);
+        var cbox = priceBox.querySelector('.price-custom');
+        if (cbox) cbox.hidden = !custom;
+        // تخفیف مخصوص رنگ: قیمت قبل خط‌خورده + درصد روی نشان
+        var oo = priceBox.querySelector('.opt-old');
+        if (oo) { oo.hidden = !(disc > 0); oo.textContent = disc > 0 ? faNum(price + disc) : ''; }
+        var changed = delta !== 0 || disc > 0;
         priceBox.classList.toggle('priced', changed);
         var badge = d.querySelector('.gallery .badge');
-        if (badge) badge.style.display = changed ? 'none' : '';
+        if (badge) {
+            if (badge._orig === undefined) badge._orig = badge.textContent;
+            if (custom) badge.style.display = 'none';
+            else if (disc > 0) { badge.textContent = toFa(Math.round(100 - price * 100 / (price + disc))) + '٪ تخفیف'; badge.style.display = ''; }
+            else if (changed) badge.style.display = 'none';
+            else { badge.textContent = badge._orig; badge.style.display = badge.hasAttribute('data-opt-only') ? 'none' : ''; }
+        }
     }
     updatePrice();
 

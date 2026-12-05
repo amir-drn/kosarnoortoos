@@ -26,7 +26,8 @@ namespace Ghaforv3.Areas.Admin.Controllers
             {
                 ShippingFee = Num(Site.ShippingFee), FreeShippingFrom = Num(Site.FreeShippingFrom),
                 Prepay = Site.PrepayEnabled, Postpay = Site.PostpayEnabled,
-                Carriers = string.Join("\n", Site.Carriers), ShippingInfo = Site.ShippingInfo
+                Carriers = string.Join("\n", Site.Carriers), ShippingInfo = Site.ShippingInfo,
+                CustomPriceText = Site.CustomPriceText, CustomInvoiceText = Site.CustomInvoiceText
             });
         }
 
@@ -50,9 +51,11 @@ namespace Ghaforv3.Areas.Admin.Controllers
             ShopSettings.Save(db, "ShippingPostpay", m.Postpay ? "1" : "0");
             ShopSettings.Save(db, "ShippingCarriers", carriers);
             ShopSettings.Save(db, "ShippingInfo", string.IsNullOrWhiteSpace(m.ShippingInfo) ? "" : m.ShippingInfo.Trim());      // خالی = متن پیش‌فرض
+            ShopSettings.Save(db, "CustomPriceText", string.IsNullOrWhiteSpace(m.CustomPriceText) ? "" : m.CustomPriceText.Trim());          // خالی = «تماس بگیرید»
+            ShopSettings.Save(db, "CustomInvoiceText", string.IsNullOrWhiteSpace(m.CustomInvoiceText) ? "" : m.CustomInvoiceText.Trim());    // خالی = متن پیش‌فرض
             db.SaveChanges();
             ShopSettings.Invalidate();
-            TempData["ok"] = "تنظیمات ارسال ذخیره شد";
+            TempData["ok"] = "تنظیمات ذخیره شد";
             return RedirectToAction("Index");
         }
     }

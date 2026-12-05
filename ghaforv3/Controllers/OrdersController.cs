@@ -50,6 +50,7 @@ namespace Ghaforv3.Controllers
             var o = Load(id);
             if (o == null) return HttpNotFound();
             if (o.Status != OrderService.Pending) return RedirectToAction("Details", new { id });
+            if (OrderService.IsCustomOnly(o)) return RedirectToAction("Details", new { id });      // مبلغی برای پرداخت نیست
             if (o.CreatedAt < DateTime.Now.AddMinutes(-Site.ReserveMinutes))
             {
                 OrderService.Cancel(db, o);

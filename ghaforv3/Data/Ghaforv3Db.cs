@@ -122,6 +122,7 @@ namespace Ghaforv3.Models
             mb.Entity<OrderItem>().Property(x => x.UnitPrice).HasPrecision(18, 0);
             mb.Entity<OrderItem>().Property(x => x.BodyColor).HasMaxLength(50);
             mb.Entity<OrderItem>().Property(x => x.LightColor).HasMaxLength(50);
+            mb.Entity<OrderItem>().Property(x => x.CustomNote).HasMaxLength(300);
             mb.Entity<OrderItem>().HasRequired(i => i.Order).WithMany(o => o.OrderItems).HasForeignKey(i => i.OrderId).WillCascadeOnDelete(true);
             mb.Entity<OrderItem>().HasRequired(i => i.Product).WithMany(p => p.OrderItems).HasForeignKey(i => i.ProductId).WillCascadeOnDelete(false);
 
@@ -279,6 +280,9 @@ namespace Ghaforv3.Models
                 "IF COL_LENGTH('dbo.Orders','TrackingCarrier') IS NULL ALTER TABLE dbo.Orders ADD TrackingCarrier nvarchar(60) NULL",
                 "IF COL_LENGTH('dbo.Orders','ShippedAt') IS NULL ALTER TABLE dbo.Orders ADD ShippedAt datetime2(7) NULL",
                 "IF OBJECT_ID(N'dbo.Settings', N'U') IS NULL CREATE TABLE dbo.Settings (Name nvarchar(100) NOT NULL CONSTRAINT PK_Settings PRIMARY KEY, Value nvarchar(2000) NULL)",
+                // نسخهٔ ۶: کالای سفارشی (رنگ سفارشی)
+                "IF COL_LENGTH('dbo.OrderItems','IsCustom') IS NULL ALTER TABLE dbo.OrderItems ADD IsCustom bit NOT NULL CONSTRAINT DF_OrderItems_IsCustom DEFAULT 0",
+                "IF COL_LENGTH('dbo.OrderItems','CustomNote') IS NULL ALTER TABLE dbo.OrderItems ADD CustomNote nvarchar(300) NULL",
                 "IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_Products_Code' AND object_id = OBJECT_ID(N'dbo.Products')) CREATE INDEX IX_Products_Code ON dbo.Products (Code)"
             };
             foreach (var sql in steps) db.Database.ExecuteSqlCommand(sql);

@@ -18,11 +18,13 @@ namespace Ghaforv3.Areas.Admin.Controllers
                 Orders = db.Orders.Count(),
                 NewOrders = db.Orders.Count(o => o.Status == 1),
                 RefundPending = OrderService.NeedingRefund(db.Orders).Count(),
+                CustomPending = db.Orders.Count(o => o.OrderItems.Any(i => i.IsCustom) && (o.Status == 1 || (o.Status == 0 && o.TotalAmount == 0))),
                 Revenue = db.Orders.Where(o => o.Status >= 1 && o.Status <= 3).Sum(o => (decimal?)o.TotalAmount) ?? 0,
                 LowStock = db.Products.Where(p => p.IsActive && p.Stock <= 5).OrderBy(p => p.Stock).Take(5)
                     .Select(p => new ProductRow { Id = p.Id, Title = p.Title, Slug = p.Slug, Stock = p.Stock, Price = p.Price, ImageUrl = p.ImageUrl }).ToList(),
                 Latest = db.Orders.OrderByDescending(o => o.CreatedAt).Take(5)
-                    .Select(o => new OrderRow { Id = o.Id, Customer = o.User.FullName, Total = o.TotalAmount, Status = o.Status, CreatedAt = o.CreatedAt }).ToList()
+                    .Select(o => new OrderRow { Id = o.Id, Customer = o.User.FullName, Total = o.TotalAmount, Status = o.Status, CreatedAt = o.CreatedAt,
+                        CustomOnly = o.TotalAmount == 0 && o.OrderItems.Any(i => i.IsCustom) }).ToList()
             };
             return View(vm);
         }

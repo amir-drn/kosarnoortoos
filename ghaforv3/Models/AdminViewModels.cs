@@ -29,7 +29,7 @@ namespace Ghaforv3.Models
     }
 
     // ---------- لیست‌ها ----------
-    public interface IPaged { int Page { get; } int Pages { get; } string Q { get; } int? Status { get; } bool Refund { get; } }
+    public interface IPaged { int Page { get; } int Pages { get; } string Q { get; } int? Status { get; } bool Refund { get; } bool Custom { get; } }
 
     public class PagedVm<T> : IPaged
     {
@@ -40,6 +40,7 @@ namespace Ghaforv3.Models
         public string Q { get; set; }
         public int? Status { get; set; }
         public bool Refund { get; set; }           // فیلتر «نیازمند عودت»
+        public bool Custom { get; set; }           // فیلتر «سفارشی (نیازمند تماس)»
     }
 
     public class ProductRow
@@ -82,10 +83,12 @@ namespace Ghaforv3.Models
         public DateTime CreatedAt { get; set; }
         public decimal Paid { get; set; }
         public decimal Refunded { get; set; }
+        public bool HasCustom { get; set; }        // دارای کالای سفارشی
+        public bool CustomOnly { get; set; }       // فقط کالای سفارشی (مبلغ ۰، منتظر تماس)
         public decimal RefundDue { get { return Status == 4 ? Math.Max(0, Paid - Refunded) : 0; } }
     }
 
-    public class OrderItemRow { public string Title { get; set; } public decimal UnitPrice { get; set; } public int Quantity { get; set; } public string BodyColor { get; set; } public string LightColor { get; set; } public int ProductId { get; set; } public string ImageUrl { get; set; } }
+    public class OrderItemRow { public string Title { get; set; } public decimal UnitPrice { get; set; } public int Quantity { get; set; } public string BodyColor { get; set; } public string LightColor { get; set; } public int ProductId { get; set; } public string ImageUrl { get; set; } public bool IsCustom { get; set; } public string CustomNote { get; set; } }
 
     public class OrderDetailsVm
     {
@@ -108,6 +111,8 @@ namespace Ghaforv3.Models
         public int Id { get; set; }
         public string Customer { get; set; }
         public string Mobile { get; set; }
+        public bool HasCustom { get; set; }
+        public bool CustomOnly { get; set; }
         public string Receiver { get; set; }
         public string Phone { get; set; }
         public string Address { get; set; }
@@ -126,6 +131,7 @@ namespace Ghaforv3.Models
         public int NewOrders { get; set; }
         public decimal Revenue { get; set; }
         public int RefundPending { get; set; }
+        public int CustomPending { get; set; }       // سفارش‌های سفارشی که باید با مشتری تماس گرفت
         public List<ProductRow> LowStock { get; set; }
         public List<OrderRow> Latest { get; set; }
     }

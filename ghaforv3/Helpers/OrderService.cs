@@ -36,12 +36,13 @@ namespace Ghaforv3.Helpers
             {
                 decimal subtotal = 0;
                 var items = new List<OrderItem>();
+                var customNote = Site.CustomInvoiceText;                       // متن فاکتور برای کالای سفارشی (در لحظهٔ ثبت ذخیره می‌شود)
+                if (customNote.Length > 300) customNote = customNote.Substring(0, 300);
                 foreach (var line in lines)
                 {
                     var p = db.Products.FirstOrDefault(x => x.Id == line.ProductId && x.IsActive);
                     if (p == null) return "یکی از کالاهای سبد دیگر موجود نیست";
                     int qty = Math.Max(1, Math.Min(line.Quantity, CartStore.MaxPerLine));
-                    if (!Reserve(db, p.Id, qty)) return "موجودی «" + p.Title + "» کافی نیست";
 
                     // رنگ‌های انتخابی دوباره با گزینه‌های فعلی محصول سنجیده می‌شوند
                     var bodies = p.BodyColorList; var lights = p.LightColorList;
@@ -49,15 +50,22 @@ namespace Ghaforv3.Helpers
                     if ((bodies.Count > 0 && (body == null || !bodies.Contains(body))) || (lights.Count > 0 && (light == null || !lights.Contains(light))))
                         return "گزینه‌های رنگ «" + p.Title + "» دیگر معتبر نیست؛ آن را دوباره به سبد اضافه کن";
 
+                    // رنگ سفارشی: موجودی کم نمی‌شود، مبلغی ثبت نمی‌شود (قیمت ۰) و مدیر باید تماس بگیرد
+                    bool custom = p.IsCustomFor(body, light);
+                    if (!custom && !Reserve(db, p.Id, qty)) return "موجودی «" + p.Title + "» کافی نیست";
+
                     var title = p.Title.Length > 200 ? p.Title.Substring(0, 200) : p.Title;
-                    var unit = p.PriceFor(body, light);          // قیمت نهایی با رنگ انتخابی؛ همیشه از دیتابیس
-                    items.Add(new OrderItem { ProductId = p.Id, Title = title, UnitPrice = unit, Quantity = qty, BodyColor = body, LightColor = light });
+                    var unit = custom ? 0 : p.PriceFor(body, light);          // قیمت نهایی با رنگ انتخابی؛ همیشه از دیتابیس
+                    items.Add(new OrderItem { ProductId = p.Id, Title = title, UnitPrice = unit, Quantity = qty, BodyColor = body, LightColor = light,
+                                              IsCustom = custom, CustomNote = custom ? customNote : null });
                     subtotal += unit * qty;
                 }
 
                 // نوع و هزینهٔ ارسال همیشه در سرور از روی تنظیمات و مبلغ سفارش حساب می‌شود
-                var mode = Site.ResolveMode(subtotal, shipMode);
-                var shipCost = Site.ShippingCost(subtotal, mode);
+                // سفارشی که فقط کالای سفارشی دارد مبلغی ندارد: ارسال را مدیر هنگام تماس هماهنگ می‌کند
+                bool allCustom = items.All(i => i.IsCustom);
+                var mode = allCustom ? Site.ModePostpaid : Site.ResolveMode(subtotal, shipMode);
+                var shipCost = allCustom ? 0 : Site.ShippingCost(subtotal, mode);
                 var o = new Order
                 {
                     UserId = userId, AddressId = addressId, Status = Pending,
@@ -78,7 +86,9 @@ namespace Ghaforv3.Helpers
         {
             var cutoff = DateTime.Now.AddMinutes(-Site.ReserveMinutes);
             var old = db.Orders.Include(o => o.OrderItems)
-                .Where(o => o.Status == Pending && o.CreatedAt < cutoff).Take(50).ToList();
+                .Where(o => o.Status == Pending && o.CreatedAt < cutoff
+                            && !(o.TotalAmount == 0 && o.OrderItems.Any(i => i.IsCustom)))     // سفارش فقط-سفارشی پرداخت ندارد و منقضی نمی‌شود
+                .Take(50).ToList();
             foreach (var o in old) Cancel(db, o);
         }
 
@@ -90,7 +100,7 @@ namespace Ghaforv3.Helpers
             {
                 if (o.OrderItems == null || o.OrderItems.Count == 0)
                     db.Entry(o).Collection(x => x.OrderItems).Load();
-                foreach (var it in o.OrderItems) Release(db, it.ProductId, it.Quantity);
+                foreach (var it in o.OrderItems) if (!it.IsCustom) Release(db, it.ProductId, it.Quantity);
                 o.Status = Canceled;
                 db.SaveChanges();
                 tx.Commit();
@@ -106,12 +116,22 @@ namespace Ghaforv3.Helpers
             {
                 db.Entry(o).Collection(x => x.OrderItems).Load();
                 foreach (var it in o.OrderItems)
-                    if (!Reserve(db, it.ProductId, it.Quantity)) return false;   // tx بدون commit برمی‌گردد = rollback
+                    if (!it.IsCustom && !Reserve(db, it.ProductId, it.Quantity)) return false;   // tx بدون commit برمی‌گردد = rollback
                 o.Status = Paid;
                 db.SaveChanges();
                 tx.Commit();
             }
             return true;
+        }
+
+        // سفارشی که فقط کالای سفارشی دارد (مبلغ ۰، بدون پرداخت آنلاین؛ منتظر تماس مدیر)
+        public static bool IsCustomOnly(Order o)
+        {
+            return o.TotalAmount == 0 && o.OrderItems != null && o.OrderItems.Any(i => i.IsCustom);
+        }
+        public static bool IsCustomOnly(Ghaforv3Db db, Order o)
+        {
+            return o.TotalAmount == 0 && db.OrderItems.Any(i => i.OrderId == o.Id && i.IsCustom);
         }
 
         // لینک رهگیری آنلاین؛ فقط برای شرکت‌هایی که آدرس رهگیری ثابت دارند (پست)، وگرنه null
@@ -149,7 +169,7 @@ namespace Ghaforv3.Helpers
             if (status == o.Status) return null;
             if (o.Status == Canceled) return "سفارش لغوشده را نمی‌شود دوباره فعال کرد؛ یک سفارش جدید ثبت کنید";
             if (status == Canceled) { Cancel(db, o); return null; }
-            if (o.Status == Pending && status > Paid) return "ابتدا باید پرداخت انجام شود";
+            if (o.Status == Pending && status > Paid && !IsCustomOnly(db, o)) return "ابتدا باید پرداخت انجام شود";
             o.Status = status;
             db.SaveChanges();
             return null;

@@ -28,7 +28,8 @@ namespace Ghaforv3.Controllers
             {
                 FullName = me.FullName, Mobile = me.Mobile, Email = me.Email, IsStaff = me.Role >= 1,
                 Orders = db.Orders.Where(o => o.UserId == me.Id).OrderByDescending(o => o.CreatedAt).Take(20)
-                    .Select(o => new OrderRow { Id = o.Id, Customer = "", Total = o.TotalAmount, Status = o.Status, CreatedAt = o.CreatedAt }).ToList()
+                    .Select(o => new OrderRow { Id = o.Id, Customer = "", Total = o.TotalAmount, Status = o.Status, CreatedAt = o.CreatedAt,
+                        CustomOnly = o.TotalAmount == 0 && o.OrderItems.Any(i => i.IsCustom) }).ToList()
             };
             return View(vm);
         }

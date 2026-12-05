@@ -6,6 +6,7 @@
     decimal shipping = Model.TotalAmount - subtotal;
     if (shipping < 0) { shipping = 0; }
     var paid = Model.Payments.Where(p => p.IsSuccess).OrderBy(p => p.CreatedAt).FirstOrDefault();
+    bool customOnly = Ghaforv3.Helpers.OrderService.IsCustomOnly(Model);
     string title = Model.Status == 0 ? "پیش‌فاکتور" : "فاکتور فروش";
     string backUrl = Url.Action("Details", "Orders", new { id = Model.Id });
 }
@@ -60,10 +61,10 @@
                 {
                     <tr>
                         <td class="c">@Fa.Num(i + 1)</td>
-                        <td>@(items[i].Title)@if (!string.IsNullOrEmpty(items[i].BodyColor) || !string.IsNullOrEmpty(items[i].LightColor)) { <div class="inv-opt">@Ghaforv3.Models.ProductOptions.Describe(items[i].BodyColor, items[i].LightColor)</div> }</td>
+                        <td>@(items[i].Title)@if (!string.IsNullOrEmpty(items[i].BodyColor) || !string.IsNullOrEmpty(items[i].LightColor)) { <div class="inv-opt">@Ghaforv3.Models.ProductOptions.Describe(items[i].BodyColor, items[i].LightColor)</div> }@if (items[i].IsCustom) { <div class="inv-custom"><b>این محصول سفارشی است.</b>@if (!string.IsNullOrEmpty(items[i].CustomNote)) { <text> @items[i].CustomNote</text> }</div> }</td>
                         <td class="c">@Fa.Num(items[i].Quantity)</td>
-                        <td class="num">@Fa.Money(items[i].UnitPrice)</td>
-                        <td class="num">@Fa.Money(items[i].UnitPrice * items[i].Quantity)</td>
+                        <td class="num">@(items[i].IsCustom ? "سفارشی" : Fa.Money(items[i].UnitPrice))</td>
+                        <td class="num">@(items[i].IsCustom ? "—" : Fa.Money(items[i].UnitPrice * items[i].Quantity))</td>
                     </tr>
                 }
             </tbody>
@@ -72,10 +73,10 @@
         <section class="inv-totals">
             <div><span>جمع کالاها</span><b>@Fa.Money(subtotal)</b></div>
             <div><span>هزینهٔ ارسال</span><b>@(Model.ShippingMode == 1 ? "پس‌کرایه (هنگام تحویل)" : shipping == 0 ? "رایگان" : Fa.Money(shipping))</b></div>
-            <div class="grand"><span>مبلغ قابل پرداخت (تومان)</span><span>@Fa.Money(Model.TotalAmount)</span></div>
+            <div class="grand"><span>مبلغ قابل پرداخت (تومان)</span><span>@(customOnly ? "بدون پرداخت آنلاین" : Fa.Money(Model.TotalAmount))</span></div>
         </section>
 
-        <p class="inv-words">مبلغ به حروف: @Fa.Words((long)Model.TotalAmount) تومان</p>
+        @if (!customOnly) { <p class="inv-words">مبلغ به حروف: @Fa.Words((long)Model.TotalAmount) تومان</p> }
 
         @if (!string.IsNullOrEmpty(Model.Carrier) || !string.IsNullOrEmpty(Model.TrackingCode))
         {
@@ -95,7 +96,7 @@
             }
             else
             {
-                <span class="inv-chip">@Ghaforv3.Models.AdminLabels.Order(Model.Status)</span>
+                <span class="inv-chip">@Ghaforv3.Models.AdminLabels.OrderFor(Model.Status, customOnly)</span>
             }
         </section>
 

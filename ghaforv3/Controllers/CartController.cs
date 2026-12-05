@@ -41,14 +41,16 @@ namespace Ghaforv3.Controllers
             if (lights.Count > 0) { if (light == null || !lights.Contains(light)) return Json(new { ok = false, message = "رنگ نور را انتخاب کن" }); }
             else light = null;
 
+            bool custom = p.IsCustomFor(body, light);
             var cart = CartStore.Get(Session);
             var item = cart.Items.FirstOrDefault(i => i.ProductId == id && i.BodyColor == body && i.LightColor == light);
             if (item == null && cart.Items.Count >= MaxLines)
                 return Json(new { ok = false, message = "سبد خرید پر است" });
 
             // موجودی برای «کل» ردیف‌های همین کالا (با رنگ‌های مختلف) حساب می‌شود
-            int others = cart.Items.Where(i => i.ProductId == id && !ReferenceEquals(i, item)).Sum(i => i.Quantity);
-            int room = Math.Min(MaxPerLine, p.Stock - others);
+            // (ردیف‌های سفارشی از موجودی کم نمی‌شوند و در این حساب نمی‌آیند)
+            int others = cart.Items.Where(i => i.ProductId == id && !i.IsCustom && !ReferenceEquals(i, item)).Sum(i => i.Quantity);
+            int room = custom ? MaxPerLine : Math.Min(MaxPerLine, p.Stock - others);
             if (room <= 0) return Json(new { ok = false, message = "تمام موجودی این کالا در سبد شماست" });
 
             // سرریز عدد صحیح: qty را قبل از جمع کردن محدود می‌کنیم
@@ -56,7 +58,7 @@ namespace Ghaforv3.Controllers
             int have = item == null ? 0 : item.Quantity;
             int want = Math.Min(have + add, room);
             string message = "به سبد خرید اضافه شد: " + Ghaforv3.Helpers.Fa.Text(p.Title);
-            if (have + add > room) message = "حداکثر تعداد قابل سفارش این محصول " + Ghaforv3.Helpers.Fa.Num(room + others) + " عدد است";
+            if (have + add > room) message = "حداکثر تعداد قابل سفارش این محصول " + Ghaforv3.Helpers.Fa.Num(custom ? room : room + others) + " عدد است";
 
             if (item == null)
             {
@@ -64,7 +66,7 @@ namespace Ghaforv3.Controllers
                 cart.Items.Add(item);
             }
             item.Title = p.Title; item.Slug = p.Slug; item.ImageUrl = p.ImageUrl;
-            item.UnitPrice = p.PriceFor(body, light); item.Quantity = want;
+            item.UnitPrice = p.PriceFor(body, light); item.Quantity = want; item.IsCustom = custom;
 
             return Json(new { ok = true, count = cart.Count, message });
         }
@@ -81,8 +83,8 @@ namespace Ghaforv3.Controllers
                 {
                     int pid = item.ProductId;
                     int stock = db.Products.Where(p => p.Id == pid && p.IsActive).Select(p => p.Stock).FirstOrDefault();
-                    int others = cart.Items.Where(i => i.ProductId == pid && !ReferenceEquals(i, item)).Sum(i => i.Quantity);
-                    int room = Math.Min(MaxPerLine, stock - others);
+                    int others = cart.Items.Where(i => i.ProductId == pid && !i.IsCustom && !ReferenceEquals(i, item)).Sum(i => i.Quantity);
+                    int room = item.IsCustom ? MaxPerLine : Math.Min(MaxPerLine, stock - others);
                     if (room <= 0) cart.Items.Remove(item);                       // دیگر موجود نیست
                     else item.Quantity = Math.Min(qty, room);
                 }

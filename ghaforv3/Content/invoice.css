@@ -57,3 +57,5 @@ table.inv-items{width:100%;border-collapse:collapse;font-size:.88rem}
 }
 
 .inv-opt{font-size:.75rem;color:#6b7280;margin-top:2px}
+
+.inv-custom{font-size:.78rem;color:#92400e;background:#fef3c7;border-radius:6px;padding:4px 8px;margin-top:4px;line-height:1.8}

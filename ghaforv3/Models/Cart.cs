@@ -12,6 +12,7 @@ namespace Ghaforv3.Models
         public int ProductId { get; set; }
         public string BodyColor { get; set; }
         public string LightColor { get; set; }
+        public bool IsCustom { get; set; }       // رنگ سفارشی: مبلغی ندارد و پرداخت آنلاین نمی‌شود
         public string Title { get; set; }
         public string Slug { get; set; }
         public string ImageUrl { get; set; }
@@ -28,6 +29,8 @@ namespace Ghaforv3.Models
         public Cart() { Items = new List<CartItem>(); NextLineId = 1; }
         public int Count { get { return Items.Sum(i => i.Quantity); } }
         public decimal Total { get { return Items.Sum(i => i.Total); } }
+        public bool HasCustom { get { return Items.Any(i => i.IsCustom); } }
+        public bool AllCustom { get { return Items.Count > 0 && Items.All(i => i.IsCustom); } }
     }
 
     // سبد را در Session نگه می‌دارد
@@ -54,8 +57,11 @@ namespace Ghaforv3.Models
                     (bodies.Count == 0 && item.BodyColor != null) || (lights.Count == 0 && item.LightColor != null))
                 { cart.Items.Remove(item); continue; }
                 item.Title = p.Title; item.Slug = p.Slug; item.ImageUrl = p.ImageUrl;
-                item.UnitPrice = ProductOptions.PriceFor(p.Price, p.BodyColors, p.LightColors, item.BodyColor, item.LightColor);
-                item.Quantity = Math.Max(1, Math.Min(item.Quantity, Math.Min(p.Stock, MaxPerLine)));
+                item.IsCustom = ProductOptions.IsCustomSelection(p.BodyColors, p.LightColors, item.BodyColor, item.LightColor);
+                item.UnitPrice = ProductOptions.PriceFor(p.Price, p.BodyColors, p.LightColors, item.BodyColor, item.LightColor);    // رنگ سفارشی = ۰
+                // کالای سفارشی از موجودی انبار کم نمی‌شود، پس به آن هم محدود نیست
+                item.Quantity = item.IsCustom ? Math.Max(1, Math.Min(item.Quantity, MaxPerLine))
+                                              : Math.Max(1, Math.Min(item.Quantity, Math.Min(p.Stock, MaxPerLine)));
             }
         }
 

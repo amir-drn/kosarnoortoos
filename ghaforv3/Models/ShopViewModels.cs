@@ -40,6 +40,11 @@ namespace Ghaforv3.Models
         public decimal PrepayFee { get; set; }
         public List<string> Carriers { get; set; }
         public string ShippingInfo { get; set; }
+        // کالای سفارشی
+        public bool HasCustom { get; set; }
+        public bool CustomOnly { get; set; }          // سبد فقط کالای سفارشی دارد: پرداخت آنلاین ندارد
+        public string CustomPriceText { get; set; }
+        public string CustomInvoiceText { get; set; }
     }
 
     // ---------- حساب کاربری ----------
@@ -92,6 +97,8 @@ namespace Ghaforv3.Models
         [Display(Name = "گزینهٔ «پس‌کرایه» فعال باشد")] public bool Postpay { get; set; }
         [StringLength(600), Display(Name = "شرکت‌های حمل (با ویرگول یا خط جدید جدا کن)")] public string Carriers { get; set; }
         [StringLength(500), Display(Name = "توضیحات ارسال (به مشتری نشان داده می‌شود)")] public string ShippingInfo { get; set; }
+        [StringLength(60), Display(Name = "متن جای قیمت برای رنگ سفارشی")] public string CustomPriceText { get; set; }
+        [StringLength(300), Display(Name = "متن توضیح کالای سفارشی (روی فاکتور و صفحهٔ سفارش)")] public string CustomInvoiceText { get; set; }
     }
 
     public class ProductImagesVm

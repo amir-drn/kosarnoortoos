@@ -453,3 +453,11 @@ a.ord:hover{transform:translateY(-2px);box-shadow:0 10px 24px #0000001a}
 .oi-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:.88rem}
 .oi-qty{flex:none;min-width:46px;height:34px;padding:0 12px;border-radius:var(--r-pill);background:var(--dark);color:#fff;display:grid;place-items:center;font-weight:700;font-size:.9rem}
 .oi-total{flex:none;text-align:left;font-weight:700;font-size:.9rem}
+
+/* تخفیف ویژهٔ یک رنگ و رنگ سفارشی */
+.od.off{background:#fee2e2;color:#991b1b}
+.opt-old{font-size:.9rem;color:var(--muted);text-decoration:line-through;margin-inline-end:6px}
+.price-lg.is-custom > *:not(.price-custom){display:none}
+.price-custom strong{font-size:1.3rem;color:#b45309}
+.custom-tag{color:#b45309;font-weight:700;font-size:.8rem}
+.custom-note{display:block;margin-top:8px;padding:8px 12px;border-radius:var(--r-md);background:#fef3c7;color:#92400e;font-size:.8rem;line-height:1.9}

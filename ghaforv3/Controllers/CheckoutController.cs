@@ -28,6 +28,9 @@ namespace Ghaforv3.Controllers
             vm.PrepayFee = Site.ShippingFee; vm.PrepayEnabled = Site.PrepayEnabled; vm.PostpayEnabled = Site.PostpayEnabled;
             vm.Carriers = Site.Carriers; vm.ShippingInfo = Site.ShippingInfo;
             vm.Carrier = carrier; vm.ShipNote = shipNote;
+            vm.HasCustom = cart.HasCustom; vm.CustomOnly = cart.AllCustom;
+            vm.CustomPriceText = Site.CustomPriceText; vm.CustomInvoiceText = Site.CustomInvoiceText;
+            if (vm.CustomOnly) { vm.IsFree = false; vm.Shipping = 0; vm.Total = 0; }     // فقط کالای سفارشی: مبلغی گرفته نمی‌شود
             return vm;
         }
 
@@ -59,7 +62,9 @@ namespace Ghaforv3.Controllers
             carrier = (carrier ?? "").Trim(); shipNote = (shipNote ?? "").Trim();
             string shipError = null;
             bool other = carrier == "__other";
+            bool customOnly = cart.AllCustom;      // فقط کالای سفارشی: انتخاب شرکت حمل اختیاری است (هنگام تماس هماهنگ می‌شود)
             if (shipNote.Length > 300) shipError = "توضیحات ارسال بیشتر از ۳۰۰ کاراکتر است";
+            else if (customOnly && carrier.Length == 0) { }
             else if (!other && !Site.Carriers.Contains(carrier)) shipError = "روش ارسال (شرکت حمل) را انتخاب کن";
             else if (other && shipNote.Length < 3) shipError = "برای گزینهٔ «سایر»، روش ارسال دلخواه را در توضیحات بنویس";
             if (shipError != null)
@@ -68,7 +73,7 @@ namespace Ghaforv3.Controllers
                 ModelState.AddModelError("", shipError);
                 return View("Index", Build(cart, addressId, newAddress, shipMode, carrier, shipNote));
             }
-            var carrierName = other ? "سایر" : carrier;
+            var carrierName = other ? "سایر" : (carrier.Length == 0 ? null : carrier);
 
             int aid = addressId;
             if (aid > 0)
@@ -109,6 +114,12 @@ namespace Ghaforv3.Controllers
             }
 
             cart.Items.Clear();      // کالاها در سفارش رزرو شده‌اند
+            if (order.TotalAmount <= 0)
+            {
+                // فقط کالای سفارشی: پرداخت آنلاین ندارد؛ سفارش برای مدیر ثبت شد تا تماس بگیرد
+                TempData["ok"] = "سفارش شما ثبت شد. مبلغی از شما دریافت نشد؛ همکاران ما برای هماهنگی با شما تماس می‌گیرند.";
+                return RedirectToAction("Details", "Orders", new { id = order.Id });
+            }
             return StartPayment(order);
         }
     }

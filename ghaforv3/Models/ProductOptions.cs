@@ -22,23 +22,35 @@ namespace Ghaforv3.Models
             public string Name;
             public decimal? Absolute;       // قیمت نهایی
             public decimal? Surcharge;      // افزایش
+            public decimal? OldPrice;       // قیمت قبل از تخفیف (فقط کنار قیمت نهایی؛ خط‌خورده نشان داده می‌شود)
+            public bool IsCustom;           // رنگ سفارشی: به‌جای قیمت متن «تماس بگیرید»، پرداخت آنلاین ندارد
             // تفاوت قیمت این گزینه با قیمت پایه
             public decimal DeltaFrom(decimal basePrice)
             {
+                if (IsCustom) return 0;
                 if (Absolute.HasValue) return Absolute.Value - basePrice;
                 if (Surcharge.HasValue) return Surcharge.Value;
                 return 0;
             }
             public string Token()
             {
-                if (Absolute.HasValue) return Name + "=" + decimal.Round(Absolute.Value, 0).ToString("0", CultureInfo.InvariantCulture);
+                if (IsCustom) return Name + "=" + CustomWord;
+                if (Absolute.HasValue)
+                {
+                    var t = Name + "=" + decimal.Round(Absolute.Value, 0).ToString("0", CultureInfo.InvariantCulture);
+                    if (OldPrice.HasValue) t += "~" + decimal.Round(OldPrice.Value, 0).ToString("0", CultureInfo.InvariantCulture);
+                    return t;
+                }
                 if (Surcharge.HasValue) return Name + "+" + decimal.Round(Surcharge.Value, 0).ToString("0", CultureInfo.InvariantCulture);
                 return Name;
             }
         }
 
+        public const string CustomWord = "سفارشی";
+
         private static readonly Regex Thousands = new Regex(@"(?<=\d)[,\u060C\u066C](?=\d{3}(?!\d))", RegexOptions.Compiled);
-        private static readonly Regex PriceTail = new Regex(@"^(?<n>.+?)\s*(?<op>[=+])\s*(?<v>[\d\u06F0-\u06F9\u0660-\u0669\.\u066B ]+?)\s*(?:تومان)?$", RegexOptions.Compiled);
+        private static readonly Regex PriceTail = new Regex(@"^(?<n>.+?)\s*(?<op>[=+])\s*(?<v>[\d\u06F0-\u06F9\u0660-\u0669\.\u066B ]+?)\s*(?:~\s*(?<o>[\d\u06F0-\u06F9\u0660-\u0669\.\u066B ]+?))?\s*(?:تومان)?$", RegexOptions.Compiled);
+        private static readonly Regex CustomTail = new Regex(@"^(?<n>.+?)\s*=\s*(?:سفارشی|سفارش|custom)\s*$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
         private const decimal MaxPrice = 999999999999m;
 
         private static string LatinDigits(string s)
@@ -54,7 +66,15 @@ namespace Ghaforv3.Models
             return sb.ToString();
         }
 
+        private static bool TryNum(string raw, out decimal v)
+        {
+            var num = LatinDigits(raw).Replace(" ", "");
+            return decimal.TryParse(num, NumberStyles.Number, CultureInfo.InvariantCulture, out v) && v >= 0 && v <= MaxPrice;
+        }
+
         // هر تکه از متن را به گزینه تبدیل می‌کند؛ priceError اگر قیمت نامعتبر باشد پر می‌شود
+        //   سبز=سفارشی        ← رنگ سفارشی
+        //   سبز=65000~80000   ← قیمت ۶۵٬۰۰۰ و قیمت قبل از تخفیف ۸۰٬۰۰۰
         private static ProductOption ParseOne(string part, out string priceError)
         {
             priceError = null;
@@ -63,16 +83,30 @@ namespace Ghaforv3.Models
             var o = new ProductOption { Name = s };
             if (s.IndexOf('=') >= 0 || s.IndexOf('+') >= 0)
             {
+                var cmp = s.Replace('\u064A', '\u06CC').Replace('\u0643', '\u06A9');
+                var cm = CustomTail.Match(cmp);
+                if (cm.Success)
+                {
+                    o.Name = s.Substring(cm.Groups["n"].Index, cm.Groups["n"].Length).Trim();
+                    o.IsCustom = true;
+                    return o;
+                }
                 var m = PriceTail.Match(s);
                 if (m.Success)
                 {
-                    decimal v;
-                    var num = LatinDigits(m.Groups["v"].Value).Replace(" ", "");
-                    if (decimal.TryParse(num, NumberStyles.Number, CultureInfo.InvariantCulture, out v) && v >= 0 && v <= MaxPrice)
+                    decimal v, old = 0;
+                    bool hasOld = m.Groups["o"].Success;
+                    if (TryNum(m.Groups["v"].Value, out v) && (!hasOld || TryNum(m.Groups["o"].Value, out old)))
                     {
-                        o.Name = m.Groups["n"].Value.Trim();
                         v = decimal.Round(v, 0, MidpointRounding.AwayFromZero);
-                        if (m.Groups["op"].Value == "=") o.Absolute = v; else o.Surcharge = v;
+                        if (hasOld)
+                        {
+                            old = decimal.Round(old, 0, MidpointRounding.AwayFromZero);
+                            if (m.Groups["op"].Value != "=") priceError = "قیمت قبل از تخفیف فقط کنار قیمت نهایی (=) نوشته می‌شود: «" + s + "»";
+                            else if (old <= v) priceError = "قیمت قبل از تخفیف باید از قیمت جدید بیشتر باشد: «" + s + "»";
+                        }
+                        o.Name = m.Groups["n"].Value.Trim();
+                        if (m.Groups["op"].Value == "=") { o.Absolute = v; if (hasOld) o.OldPrice = old; } else o.Surcharge = v;
                     }
                     else priceError = "قیمت گزینه «" + s + "» معتبر نیست";
                 }
@@ -138,12 +172,34 @@ namespace Ghaforv3.Models
         // قیمت نهایی یک ترکیب رنگ: اگر گزینه قیمت مطلق دارد، تفاوتش با قیمت پایه اعمال می‌شود (و تفاوت دو گروه جمع می‌شود)
         public static decimal PriceFor(decimal basePrice, string bodyColors, string lightColors, string body, string light)
         {
+            if (IsCustomSelection(bodyColors, lightColors, body, light)) return 0;      // رنگ سفارشی: مبلغی گرفته نمی‌شود
             decimal delta = 0;
             var b = string.IsNullOrEmpty(body) ? null : ParseOptions(bodyColors).FirstOrDefault(o => o.Name == body);
             var l = string.IsNullOrEmpty(light) ? null : ParseOptions(lightColors).FirstOrDefault(o => o.Name == light);
             if (b != null) delta += b.DeltaFrom(basePrice);
             if (l != null) delta += l.DeltaFrom(basePrice);
             return Math.Max(0, basePrice + delta);
+        }
+
+        private static ProductOption Pick(string raw, string name)
+        {
+            return string.IsNullOrEmpty(name) ? null : ParseOptions(raw).FirstOrDefault(o => o.Name == name);
+        }
+
+        // آیا یکی از رنگ‌های انتخاب‌شده «سفارشی» است؟
+        public static bool IsCustomSelection(string bodyColors, string lightColors, string body, string light)
+        {
+            var b = Pick(bodyColors, body); var l = Pick(lightColors, light);
+            return (b != null && b.IsCustom) || (l != null && l.IsCustom);
+        }
+
+        // مقدار تخفیف رنگ‌های انتخاب‌شده (قیمت قبل منهای قیمت جدید)؛ بدون تخفیف = ۰
+        public static decimal DiscountFor(string bodyColors, string lightColors, string body, string light)
+        {
+            decimal d = 0;
+            foreach (var o in new[] { Pick(bodyColors, body), Pick(lightColors, light) })
+                if (o != null && o.Absolute.HasValue && o.OldPrice.HasValue && o.OldPrice.Value > o.Absolute.Value) d += o.OldPrice.Value - o.Absolute.Value;
+            return d;
         }
 
         public static string Describe(string body, string light)
@@ -220,5 +276,8 @@ namespace Ghaforv3.Models
             }
         }
         public decimal PriceFor(string body, string light) { return ProductOptions.PriceFor(Price, BodyColors, LightColors, body, light); }
+        public bool IsCustomFor(string body, string light) { return ProductOptions.IsCustomSelection(BodyColors, LightColors, body, light); }
+        // آیا حداقل یک رنگ تخفیف مخصوص خودش دارد؟
+        [NotMapped] public bool HasOptionDiscount { get { return BodyOptions.Any(o => o.OldPrice.HasValue) || LightOptions.Any(o => o.OldPrice.HasValue); } }
     }
 }
