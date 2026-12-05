@@ -1,0 +1,68 @@
+
+name: CI/CD - Kosarnoortoos
+
+on:
+  push:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-deploy:
+    runs-on: windows-latest
+
+    steps:
+      # 1. Checkout source code
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # 2. Setup MSBuild
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      # 3. Setup NuGet
+      - name: Setup NuGet
+        uses: NuGet/setup-nuget@v2
+
+      # 4. Restore NuGet Packages
+      - name: Restore NuGet Packages
+        run: |
+          nuget restore ghaforv3/ghaforv3.csproj
+
+      # 5. Build and Publish ASP.NET Project
+      - name: Build and Publish
+        run: |
+          msbuild ghaforv3/ghaforv3.csproj `
+            /p:Configuration=Release `
+            /p:DeployOnBuild=true `
+            /p:WebPublishMethod=FileSystem `
+            /p:PublishUrl="${{ github.workspace }}\publish" `
+            /p:DeleteExistingFiles=true
+
+      # 6. Remove Content/Images from Publish Output
+      - name: Remove Content Images
+        shell: pwsh
+        run: |
+          $imagesPath = Join-Path $env:GITHUB_WORKSPACE "publish\Content\Images"
+
+          if (Test-Path $imagesPath) {
+              Remove-Item -Path $imagesPath -Recurse -Force
+              Write-Host "Content/Images removed successfully."
+          } else {
+              Write-Host "Content/Images folder not found."
+          }
+
+      # 7. Deploy Published Files to deploy Branch
+      - name: Deploy to Plesk Git Branch
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./publish
+          publish_branch: deploy
+          force_orphan: true
