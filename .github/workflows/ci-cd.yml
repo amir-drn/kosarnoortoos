@@ -37,6 +37,7 @@ jobs:
             -PackagesDirectory "${{ github.workspace }}\packages" `
             -NonInteractive
         
+      
       # 5. Build and Publish ASP.NET Project
       - name: Build and Publish
         shell: pwsh
@@ -45,21 +46,40 @@ jobs:
             /p:Configuration=Release `
             /p:DeployOnBuild=true `
             /p:WebPublishMethod=FileSystem `
-            "/p:PublishUrl=${{ github.workspace }}\publish" `
+            "/p:PublishUrl=$env:GITHUB_WORKSPACE\publish" `
             /p:DeleteExistingFiles=true
 
           if ($LASTEXITCODE -ne 0) {
               throw "MSBuild failed."
           }
 
-          if (!(Test-Path "${{ github.workspace }}\publish")) {
-              Write-Host "Publish folder was not created."
-              Write-Host "Workspace contents:"
-              Get-ChildItem "${{ github.workspace }}" -Force
-              throw "Publish failed. Check MSBuild output."
+          # Actual MSBuild Publish output
+          $source = "$env:GITHUB_WORKSPACE\ghaforv3\obj\Release\Package\PackageTmp"
+          $destination = "$env:GITHUB_WORKSPACE\publish"
+
+          if (!(Test-Path $source)) {
+              Write-Host "PackageTmp not found!"
+              Get-ChildItem "$env:GITHUB_WORKSPACE\ghaforv3\obj\Release" -Recurse
+              throw "MSBuild PackageTmp output not found."
+          }
+
+          # Create publish directory
+          New-Item -ItemType Directory -Force -Path $destination | Out-Null
+
+          # Copy PackageTmp contents to publish
+          Get-ChildItem $source -Force | Copy-Item -Destination $destination -Recurse -Force
+
+          # Verify publish output
+          if (!(Test-Path "$destination\Web.config")) {
+              throw "Web.config missing from publish output."
+          }
+
+          if (!(Get-ChildItem $destination -Recurse -File)) {
+              throw "Publish directory is empty."
           }
 
           Write-Host "Publish completed successfully."
+          Get-ChildItem $destination -Force
 
       # 6. Verify Publish Output
       - name: Verify Publish Output
