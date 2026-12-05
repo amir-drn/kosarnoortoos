@@ -36,15 +36,36 @@ jobs:
           nuget restore ghaforv3/packages.config `
             -PackagesDirectory "${{ github.workspace }}\packages" `
             -NonInteractive
-      # 5. Build and Publish ASP.NET Project
+        # 5. Build and Publish ASP.NET Project
       - name: Build and Publish
+        shell: pwsh
         run: |
           msbuild ghaforv3/ghaforv3.csproj `
             /p:Configuration=Release `
             /p:DeployOnBuild=true `
             /p:WebPublishMethod=FileSystem `
-            /p:PublishUrl="${{ github.workspace }}\publish" `
-            /p:DeleteExistingFiles=true
+            /p:PublishUrl="$env:GITHUB_WORKSPACE\publish" `
+            /p:DeleteExistingFiles=true `
+            /p:VisualStudioVersion=18.0
+
+          if ($LASTEXITCODE -ne 0) {
+              throw "MSBuild Publish failed."
+          }
+
+          if (!(Test-Path "$env:GITHUB_WORKSPACE\publish")) {
+              throw "Publish folder was not created."
+          }
+
+          Write-Host "Publish completed successfully." /p:DeleteExistingFiles=true
+      # 6. Verify Publish Output
+      - name: Verify Publish Output
+        shell: pwsh
+        run: |
+          Write-Host "Publish directory contents:"
+          Get-ChildItem "$env:GITHUB_WORKSPACE\publish" -Force
+
+          Write-Host "Checking Web.config:"
+          Get-ChildItem "$env:GITHUB_WORKSPACE\publish" -Filter "Web.config" -Recurse    
 
       # 6. Remove Content/Images from Publish Output
       - name: Remove Content Images
