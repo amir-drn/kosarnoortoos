@@ -36,7 +36,7 @@
                 @if (i.IsCustom)
                 {
                     <span class="a-badge warn">☎ کالای سفارشی؛ مبلغی دریافت نشده</span>
-                    @if (!string.IsNullOrEmpty(i.CustomNote)) { <small class="muted">متن ثبت‌شده روی فاکتور: @i.CustomNote</small> }
+                    if (!string.IsNullOrEmpty(i.CustomNote)) { <small class="muted">متن ثبت‌شده روی فاکتور: @i.CustomNote</small> }
                 }
                 else { <small class="muted">قیمت واحد: @Fa.Money(i.UnitPrice) تومان</small> }
             </div>

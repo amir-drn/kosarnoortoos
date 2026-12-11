@@ -13,7 +13,7 @@ namespace Ghaforv3.Models
     {
         static Ghaforv3Db()
         {
-            Database.SetInitializer(new Ghaforv3Initializer());
+            Database.SetInitializer<Ghaforv3Db>(null);
         }
 
         public Ghaforv3Db() : base("name=Ghaforv3Db") { }
