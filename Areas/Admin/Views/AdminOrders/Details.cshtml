@@ -1,0 +1,136 @@
+﻿@model Ghaforv3.Models.OrderDetailsVm
+@{ Layout = "~/Views/Shared/_AdminLayout.cshtml"; ViewBag.Title = "سفارش #" + Model.Id; }
+
+@if (Model.HasCustom)
+{
+    <div class="a-flash err">☎ این سفارش کالای سفارشی دارد@(Model.CustomOnly ? " و مبلغی از مشتری دریافت نشده" : " (مبلغ سایر اقلام آنلاین پرداخت می‌شود، کالای سفارشی جدا حساب نمی‌شود)")؛ لطفاً با مشتری تماس بگیرید:
+        <a href="tel:@(Model.Mobile)" dir="ltr"><b>@(Model.Mobile)</b></a>
+        @if (!string.IsNullOrEmpty(Model.Phone) && Model.Phone != Model.Mobile) { <text> · شمارهٔ گیرنده: </text><a href="tel:@(Model.Phone)" dir="ltr"><b>@(Model.Phone)</b></a> }
+    </div>
+}
+<div class="a-card">
+    <p><b>مشتری:</b> @(Model.Customer) (@(Model.Mobile))</p>
+    <p><b>گیرنده:</b> @(Model.Receiver) · @(Model.Phone)</p>
+    <p><b>آدرس:</b> @(Model.Address)</p>
+    <p><b>تاریخ:</b> @Fa.Stamp(Model.CreatedAt)</p>
+    <p><a class="a-btn sm" target="_blank" rel="noopener" href="@Url.Action("Invoice", "AdminOrders", new { id = Model.Id })">🧾 فاکتور / ذخیره PDF</a></p>
+</div>
+
+<h2 class="a-h">اقلام سفارش <span class="a-count">@Fa.Num(Model.Items.Count) ردیف · @Fa.Num(Model.Items.Sum(x => x.Quantity)) عدد</span></h2>
+<div class="a-items">
+    @foreach (var i in Model.Items)
+    {
+        <div class="a-oi">
+            <a class="a-oi-img" href="@Url.Action("Edit", "AdminProducts", new { id = i.ProductId })" title="ویرایش محصول">
+                @if (!string.IsNullOrEmpty(i.ImageUrl)) { <img src="@Url.Content(i.ImageUrl)" alt="" loading="lazy" /> } else { <span>📦</span> }
+            </a>
+            <div class="a-oi-info">
+                <b>@(i.Title)</b>
+                @if (!string.IsNullOrEmpty(i.BodyColor) || !string.IsNullOrEmpty(i.LightColor))
+                {
+                    <span class="a-opts">
+                        @if (!string.IsNullOrEmpty(i.BodyColor)) { <span class="a-opt"><i class="dot" style="--c:@Ghaforv3.Models.ProductOptions.Swatch(i.BodyColor, false)"></i>بدنه: @i.BodyColor</span> }
+                        @if (!string.IsNullOrEmpty(i.LightColor)) { <span class="a-opt"><i class="dot light" style="--c:@Ghaforv3.Models.ProductOptions.Swatch(i.LightColor, true)"></i>نور: @i.LightColor</span> }
+                    </span>
+                }
+                @if (i.IsCustom)
+                {
+                    <span class="a-badge warn">☎ کالای سفارشی؛ مبلغی دریافت نشده</span>
+                    @if (!string.IsNullOrEmpty(i.CustomNote)) { <small class="muted">متن ثبت‌شده روی فاکتور: @i.CustomNote</small> }
+                }
+                else { <small class="muted">قیمت واحد: @Fa.Money(i.UnitPrice) تومان</small> }
+            </div>
+            <div class="a-oi-qty"><span class="q">@Fa.Num(i.Quantity)</span><small>عدد</small></div>
+            <div class="a-oi-total">@if (i.IsCustom) { <b>سفارشی</b> } else { <b>@Fa.Money(i.UnitPrice * i.Quantity)</b><small>تومان</small> }</div>
+        </div>
+    }
+</div>
+<div class="a-row"><span class="grow">هزینهٔ ارسال</span><b>@(Model.ShippingMode == 2 ? "رایگان" : Model.ShippingMode == 1 ? "پس‌کرایه (مشتری هنگام تحویل می‌پردازد)" : Fa.Money(Model.ShippingCost) + " تومان")</b></div>
+<div class="a-row total"><span class="grow">مبلغ کل سفارش</span><b>@Fa.Money(Model.Total) تومان</b></div>
+
+<h2 class="a-h">ارسال</h2>
+<div class="a-card">
+    <p><b>نوع کرایه:</b> @Ghaforv3.Helpers.Site.ModeLabel(Model.ShippingMode)</p>
+    <p><b>شرکت حمل انتخابی مشتری:</b> @(string.IsNullOrEmpty(Model.Carrier) ? "—" : Model.Carrier)</p>
+    @if (!string.IsNullOrEmpty(Model.ShippingNote)) { <p><b>توضیح مشتری:</b> @Model.ShippingNote</p> }
+    @if (!string.IsNullOrEmpty(Model.TrackingCode))
+    {
+        <p><b>کد رهگیری ثبت‌شده:</b> <code dir="ltr">@Model.TrackingCode</code> · @Model.TrackingCarrier@(Model.ShippedAt.HasValue ? " · " + Fa.Stamp(Model.ShippedAt.Value) : "")</p>
+    }
+</div>
+@if ((Model.Status >= 1 && Model.Status <= 3) || (Model.Status == 0 && Model.CustomOnly))
+{
+    using (Html.BeginForm("Ship", "AdminOrders", FormMethod.Post, new { @class = "a-form" }))
+    {
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@(Model.Id)" />
+        <div class="f">
+            <label>شرکت حمل</label>
+            <select name="carrier" required>
+                <option value="">انتخاب کن...</option>
+                @{ var carriers = Ghaforv3.Helpers.Site.Carriers; var selected = !string.IsNullOrEmpty(Model.TrackingCarrier) ? Model.TrackingCarrier : Model.Carrier; }
+                @foreach (var c in carriers) { <option value="@c" @(selected == c ? "selected" : "")>@c</option> }
+                @if (!string.IsNullOrEmpty(selected) && !carriers.Contains(selected)) { <option value="@selected" selected>@selected</option> }
+                <option value="سایر">سایر</option>
+            </select>
+        </div>
+        <div class="f"><label>کد رهگیری</label><input type="text" name="trackingCode" dir="ltr" maxlength="100" value="@Model.TrackingCode" required /></div>
+        <button class="a-btn" type="submit">@(Model.Status <= 1 ? "ثبت کد رهگیری و تغییر وضعیت به «ارسال‌شده»" : "به‌روزرسانی کد رهگیری")</button>
+    }
+}
+
+@if (Model.Status == 4 && Model.Paid > 0)
+{
+    <h2 class="a-h">عودت وجه</h2>
+    <div class="a-row"><span class="grow">پرداخت‌شده</span><b>@Fa.Money(Model.Paid) تومان</b></div>
+    <div class="a-row"><span class="grow">عودت‌شده</span><b>@Fa.Money(Model.Refunded) تومان</b></div>
+    <div class="a-row total"><span class="grow">باقی‌مانده برای عودت</span><b>@Fa.Money(Model.RefundDue) تومان</b></div>
+    if (Model.RefundDue > 0)
+    {
+        <div class="a-flash err">این سفارش لغو شده ولی پرداخت موفق دارد. ابتدا مبلغ را از پنل درگاه/بانک به مشتری برگردان، سپس اینجا ثبت کن.</div>
+        using (Html.BeginForm("Refund", "AdminOrders", FormMethod.Post, new { @class = "a-form" }))
+        {
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@(Model.Id)" />
+            <div class="f"><label>مبلغ عودت (تومان)</label><input type="text" name="amount" inputmode="numeric" dir="ltr" value="@(decimal.Round(Model.RefundDue, 0).ToString("0", System.Globalization.CultureInfo.InvariantCulture))" required /></div>
+            <div class="f"><label>کد پیگیری / شمارهٔ تراکنش عودت</label><input type="text" name="refundRef" maxlength="100" dir="ltr" required /></div>
+            <div class="f"><label>توضیحات (اختیاری)</label><input type="text" name="note" maxlength="300" placeholder="مثلاً: برگشت به کارت مشتری از پنل زرین‌پال" /></div>
+            <button class="a-btn" type="submit">ثبت عودت وجه</button>
+        }
+    }
+    else
+    {
+        <div class="a-flash ok">مبلغ این سفارش کامل عودت داده شده است.</div>
+    }
+    if (!string.IsNullOrEmpty(Model.RefundNote))
+    {
+        <h3 class="a-h">گزارش عودت‌ها</h3>
+        <pre class="a-log">@Model.RefundNote</pre>
+    }
+}
+@if (Model.PaymentLines != null && Model.PaymentLines.Count > 0)
+{
+    <h2 class="a-h">پرداخت‌ها</h2>
+    foreach (var l in Model.PaymentLines) { <div class="a-row"><span class="grow">@(l)</span></div> }
+}
+
+<h2 class="a-h">وضعیت</h2>
+@using (Html.BeginForm("SetStatus", "AdminOrders", FormMethod.Post, new { @class = "a-form" }))
+{
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="id" value="@(Model.Id)" />
+    <select name="status">
+        @for (byte s = 0; s <= 4; s++) { <option value="@(s)" @(Model.Status == s ? "selected" : "")>@Ghaforv3.Models.AdminLabels.Order(s)</option> }
+    </select>
+    <button class="a-btn" type="submit">ثبت وضعیت</button>
+}
+
+@if (Model.Status == 4 && ViewBag.CanDelete == true)
+{
+    using (Html.BeginForm("Delete", "AdminOrders", FormMethod.Post, new { @class = "a-form", data_confirm = "این سفارش برای همیشه حذف شود؟" }))
+    {
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@(Model.Id)" />
+        <button class="a-btn danger" type="submit">🗑 حذف سفارش (فقط سوپر ادمین)</button>
+    }
+}
