@@ -9,7 +9,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#14213d" />
-    <title>@ViewBag.Title - غفوریان</title>
+    <title>@ViewBag.Title - کوثر نور توس</title>
     @{
         string desc = (ViewBag.Description as string) ?? "فروشگاه اینترنتی لوازم برقی و روشنایی داخلی و فضای باز؛ لامپ LED، کلید و پریز، سیم و کابل با ارسال به سراسر ایران.";
         string og = Ghaforv3.Helpers.Site.Origin(Request);
@@ -21,8 +21,8 @@
     else { <link rel="canonical" href="@canonical" /> }
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fa_IR" />
-    <meta property="og:site_name" content="غفوریان" />
-    <meta property="og:title" content="@ViewBag.Title - غفوریان" />
+    <meta property="og:site_name" content="کوثر نور توس" />
+    <meta property="og:title" content="@ViewBag.Title - کوثر نور توس" />
     <meta property="og:description" content="@desc" />
     <meta property="og:image" content="@ogImage" />
 
@@ -55,7 +55,7 @@
             <rect class="base" x="21" y="62" width="22" height="6" rx="2" />
             <rect class="base" x="24" y="70" width="16" height="6" rx="3" />
         </svg>
-        <span class="intro-name">غفوریان</span>
+        <span class="intro-name">کوثر نور توس</span>
     </div>
     <div class="progress" id="progress" aria-hidden="true"></div>
     <div hidden id="csrf">@Html.AntiForgeryToken()</div>
@@ -63,8 +63,9 @@
     <div class="overlay" data-close-menu></div>
     <aside class="drawer" aria-label="منو">
         <div class="drawer-head"><span>
-            <img class="icon-btn" src="~/Content/Images/gh-logo.png" alt="">
-            غفوریان</span><button class="icon-btn" data-close-menu aria-label="بستن">✕</button></div>
+    <img class="icon-btn" src="~/Content/Images/gh-logo.png" alt="">
+    کوثر نور توس
+</span><button class="icon-btn" data-close-menu aria-label="بستن">✕</button></div>
         <a href="@Url.Action("Index","Home")">صفحهٔ اصلی</a>
         <a href="@Url.Action("Index","Products")">همهٔ محصولات</a>
         <a href="@Url.Action("Index","Products",new{category="led"})">لامپ LED</a>
@@ -103,7 +104,7 @@
 
     <header class="header">
         <button class="icon-btn" id="menuBtn" aria-label="منو">☰</button>
-        <a class="brand" href="@Url.Action("Index","Home")"><span class="logo">⚡</span> غفوریان</a>
+        <a class="brand" href="@Url.Action("Index","Home")"><span class="logo">⚡</span> کوثر نور توس</a>
         <a class="icon-btn" href="@Url.Action("Index", "Wishlist")" aria-label="علاقه‌مندی‌ها">♡</a>
     </header>
 
@@ -115,7 +116,7 @@
     @* ===== دسکتاپ ===== *@
     <header class="dk-only dk-head" id="dkHead">
         <div class="dk-in">
-            <a class="dk-brand" href="@Url.Action("Index","Home")"><img src="~/Content/Images/gh-logo.png" alt="" /><span>غفوریان</span></a>
+            <a class="dk-brand" href="@Url.Action("Index","Home")"><img src="~/Content/Images/gh-logo.png" alt="" /><span>کوثر نور توس</span></a>
 
             <nav class="dk-nav" aria-label="ناوبری اصلی">
                 <a class="@(ctrl == "Home" ? "on" : "")" href="@Url.Action("Index","Home")">خانه</a>
@@ -161,7 +162,7 @@
 
     <footer class="footer">
         <div class="foot-links"><a href="@Url.Action("About","Pages")">دربارهٔ ما</a><a href="@Url.Action("Shipping","Pages")">ارسال و بازگشت</a><a href="@Url.Action("Terms","Pages")">قوانین</a><a href="@Url.Action("Privacy","Pages")">حریم خصوصی</a></div>
-        © غفوریان - فروشگاه لوازم برقی و لامپ
+        © کوثر نور توس - فروشگاه لوازم برقی و لامپ
     </footer>
 
     <footer class="dk-only dk-foot">
@@ -171,10 +172,12 @@
         </svg>
         <div class="dk-foot-in">
             <div class="fcol brand-col">
-                <div class="dk-brand light"><img src="~/Content/Images/gh-logo.png" alt="" /><span>غفوریان</span></div>
+                <div class="dk-brand light"><img src="~/Content/Images/gh-logo.png" alt="" /><span>
+                بازرگانی غفوریان
+                </span></div>
                 <p>فروشگاه لوازم برقی و روشنایی داخلی و فضای باز؛ از لامپ و پریز تا سیم و کابل، با ارسال به سراسر ایران.</p>
                 <a referrerpolicy='origin' target='_blank' href='https://trustseal.enamad.ir/?id=9140541&Code=zochgAiSELpzJ7ImN2oBAGVp6ytoqBAz'><img referrerpolicy='origin' src='https://trustseal.enamad.ir/logo.aspx?id=9140541&Code=zochgAiSELpzJ7ImN2oBAGVp6ytoqBAz' alt='' style='cursor:pointer' code='zochgAiSELpzJ7ImN2oBAGVp6ytoqBAz'></a>
-                <p> test deploy e </p>
+                <p> tes</p>
             </div>
             <div class="fcol">
                 <h3>فروشگاه</h3>
@@ -206,7 +209,7 @@
             </div>
         </div>
        
-<div class="dk-foot-bar"><span>© غفوریان - فروشگاه لوازم برقی و لامپ</span></div>
+<div class="dk-foot-bar"><span>© بازرگانی غفوریان - فروشگاه لوازم برقی و لامپ</span></div>
     </footer>
 
     <script src="@Asset.Url("~/Scripts/site.js")"></script>

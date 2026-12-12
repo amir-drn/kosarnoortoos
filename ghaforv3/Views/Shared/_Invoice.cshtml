@@ -16,7 +16,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>@title شمارهٔ @Fa.Num(Model.Id) - غفوریان</title>
+    <title>@title شمارهٔ @Fa.Num(Model.Id) - کوثر نور توس</title>
     <link href="@Asset.Url("~/Content/invoice.css")" rel="stylesheet" />
 </head>
 <body>
@@ -27,7 +27,7 @@
 
     <main class="inv">
         <header class="inv-head">
-            <div class="inv-brand"><img src="@Url.Content("~/Content/Images/gh-logo.png")" alt="" /><span>غفوریان</span></div>
+            <div class="inv-brand"><img src="@Url.Content("~/Content/Images/gh-logo.png")" alt="" /><span>کوثر نور توس</span></div>
             <div class="inv-meta">
                 <h1>@title</h1>
                 <div><span>شمارهٔ فاکتور:</span><b>@Fa.Num(Model.Id)</b></div>
@@ -38,7 +38,7 @@
         <section class="inv-parties">
             <div class="inv-box">
                 <h2>فروشنده</h2>
-                <p><b>فروشگاه غفوریان</b> — لوازم برقی و روشنایی</p>
+                <p><b>فروشگاه کوثر نور توس</b> — لوازم برقی و روشنایی</p>
                 @if (Ghaforv3.Helpers.Site.Address.Length > 0) { <p>نشانی: @Ghaforv3.Helpers.Site.Address</p> }
                 @if (Ghaforv3.Helpers.Site.Phone.Length > 0) { <p>تلفن: @Fa.Digits(Ghaforv3.Helpers.Site.Phone)</p> }
                 @if (Ghaforv3.Helpers.Site.Email.Length > 0) { <p>ایمیل: @Ghaforv3.Helpers.Site.Email</p> }
@@ -100,7 +100,7 @@
             }
         </section>
 
-        <footer class="inv-foot">با تشکر از خرید شما از فروشگاه غفوریان</footer>
+        <footer class="inv-foot">با تشکر از خرید شما از فروشگاه کوثر نور توس</footer>
     </main>
 
     <script src="@Asset.Url("~/Scripts/invoice.js")"></script>

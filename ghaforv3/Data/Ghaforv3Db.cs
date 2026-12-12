@@ -187,7 +187,7 @@ namespace Ghaforv3.Models
             var outd = new Category { Title = "چراغ محوطه", Slug = "outdoor", Icon = "🏮", SortOrder = 4, IsActive = true };
             db.Categories.AddRange(new[] { led, sw, cb, outd });
 
-            var brand = new Brand { Title = "غفوریان", Slug = "ghaforian" };
+            var brand = new Brand { Title = "کوثر نور توس", Slug = "ghaforian" };
             db.Brands.Add(brand);
 
             db.Banners.Add(new Banner { Tag = "حراج ویژه", Title = "روشنایی برای خانهٔ شما", Highlight = "با بهترین قیمت", ButtonText = "مشاهده محصولات", LinkUrl = "/shop", SortOrder = 1, IsActive = true });
