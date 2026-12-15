@@ -3,7 +3,7 @@
     var p = Model.Product;
     ViewBag.Title = p.Title;
     var plain = string.IsNullOrWhiteSpace(p.Description) ? "" : System.Text.RegularExpressions.Regex.Replace(p.Description, "\\s+", " ").Trim();
-    ViewBag.Description = (plain.Length > 0 ? plain : p.Title + " - خرید آنلاین از غفوریان");
+    ViewBag.Description = (plain.Length > 0 ? plain : p.Title + " - خرید آنلاین از کوثر نور توس");
     if (((string)ViewBag.Description).Length > 160) { ViewBag.Description = ((string)ViewBag.Description).Substring(0, 157) + "..."; }
     ViewBag.OgImage = string.IsNullOrEmpty(p.ImageUrl) ? null : Url.Content(p.ImageUrl);
     var schema = new System.Collections.Generic.Dictionary<string, object>
