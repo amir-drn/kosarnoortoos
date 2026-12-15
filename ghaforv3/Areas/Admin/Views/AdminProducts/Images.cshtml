@@ -1,12 +1,14 @@
 ﻿@model Ghaforv3.Models.ProductImagesVm
 @{ Layout = "~/Views/Shared/_AdminLayout.cshtml"; ViewBag.Title = "گالری: " + Model.Title; }
 
+@if (ViewBag.GalleryError != null) { <div class="a-flash err">@ViewBag.GalleryError</div> }
+
 @using (Html.BeginForm("BulkDeleteImages", "AdminProducts", new { id = Model.ProductId }, FormMethod.Post, new { @class = "a-plain" }))
 {
     @Html.AntiForgeryToken()
 
     <h2 class="a-h">عکس اصلی</h2>
-    @if (!string.IsNullOrEmpty(Model.MainImageUrl))
+    if (!string.IsNullOrEmpty(Model.MainImageUrl))
     {
         <div class="a-gallery">
             <div class="a-gimg">
@@ -29,7 +31,7 @@
             </div>
         }
     </div>
-    @if (Model.Images.Count == 0) { <p class="muted">عکس اضافه‌ای ثبت نشده.</p> }
+    if (Model.Images.Count == 0) { <p class="muted">عکس اضافه‌ای ثبت نشده.</p> }
     else
     {
         <div class="a-toolbar">
@@ -42,7 +44,7 @@
 @using (Html.BeginForm("AddImages", "AdminProducts", new { id = Model.ProductId }, FormMethod.Post, new { @class = "a-form", enctype = "multipart/form-data" }))
 {
     @Html.AntiForgeryToken()
-    <div class="f"><label>افزودن عکس (چندتایی)</label><input type="file" name="files" multiple accept="image/jpeg,image/png,image/webp" /></div>
+    <div class="f"><label>افزودن عکس (چندتایی)</label><input type="file" name="files" multiple accept="image/jpeg,image/png,image/webp" /><small class="muted">jpg / png / webp، هر عکس حداکثر ۲ مگابایت</small></div>
     <button class="a-btn" type="submit">آپلود</button>
     <a class="a-btn ghost" href="@Url.Action("Edit", "AdminProducts", new { id = Model.ProductId })">بازگشت به محصول</a>
 }

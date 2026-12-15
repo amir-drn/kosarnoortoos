@@ -52,13 +52,13 @@ body{max-width:none;margin:0;padding-bottom:0;font-size:16px}
 .dk-cart .cart-count{top:-7px;left:-7px;right:auto}
 
 /* ---------- هیرو ---------- */
-.hero{margin:28px 0 0;min-height:min(640px,76vh);border-radius:40px;padding:80px 84px 100px;gap:26px;justify-content:center;animation:none}
-.hero h1{font-size:clamp(2.6rem,4.7vw,4.7rem);line-height:1.32;max-width:15em;font-weight:700}
-.hero .tag{font-size:.95rem;padding:8px 20px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.hero .btn{margin-top:10px;padding:18px 40px;font-size:1.1rem;border-radius:18px;transition:transform .25s var(--ease),box-shadow .25s,background .2s}
+.hero{margin:20px 0 0;min-height:min(340px,42vh);border-radius:28px;padding:40px 56px 52px;gap:14px;justify-content:center;animation:none}
+.hero h1{font-size:clamp(1.8rem,2.8vw,2.7rem);line-height:1.35;max-width:18em;font-weight:700}
+.hero .tag{font-size:.85rem;padding:6px 16px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.hero .btn{margin-top:4px;padding:12px 28px;font-size:1rem;border-radius:14px;transition:transform .25s var(--ease),box-shadow .25s,background .2s}
 .hero .btn:hover{box-shadow:0 14px 34px #f59e0b66}
-.hero-wire{height:36px}
-.hero-lamp{display:block;left:7%;top:-10px;width:clamp(210px,22vw,320px);height:auto;transform-origin:50% 0;animation:swing 7s ease-in-out infinite;pointer-events:none}
+.hero-wire{height:26px}
+.hero-lamp{display:block;left:7%;top:-10px;width:clamp(100px,10vw,150px);height:auto;transform-origin:50% 0;animation:swing 7s ease-in-out infinite;pointer-events:none}
 /* لامپ تزئینی فقط وقتی عکس بنر نیست؛ وگرنه عکس خودش لامپ دارد */
 .hero.has-img .hero-lamp{display:none}
 .lamp-bulb{animation:bulbPulse 3.2s ease-in-out infinite}
@@ -232,7 +232,7 @@ body{max-width:none;margin:0;padding-bottom:0;font-size:16px}
   .dk-search{width:190px}
   .dk-search:focus-within{width:280px}
   .dk-link span{display:none}
-  .hero{padding:64px 56px 84px}
+  .hero{padding:36px 40px 48px}
   .pod{padding:44px 44px}
   .pd{gap:44px}
   .cart-wrap{grid-template-columns:minmax(0,1fr) 340px}

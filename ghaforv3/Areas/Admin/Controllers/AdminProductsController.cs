@@ -176,8 +176,17 @@ namespace Ghaforv3.Areas.Admin.Controllers
         {
             var p = db.Products.Find(id);
             if (p == null) return HttpNotFound();
-            return View(new ProductImagesVm { ProductId = p.Id, Title = p.Title, MainImageUrl = p.ImageUrl,
-                Images = db.ProductImages.Where(i => i.ProductId == id).OrderBy(i => i.SortOrder).ThenBy(i => i.Id).ToList() });
+            var vm = new ProductImagesVm { ProductId = p.Id, Title = p.Title, MainImageUrl = p.ImageUrl, Images = new List<ProductImage>() };
+            try
+            {
+                vm.Images = db.ProductImages.Where(i => i.ProductId == id).OrderBy(i => i.SortOrder).ThenBy(i => i.Id).ToList();
+            }
+            catch (Exception ex)
+            {
+                // به‌جای خطای ۵۰۰، صفحه باز می‌شود و علت واقعی بالای صفحه نشان داده می‌شود
+                ViewBag.GalleryError = "خواندن گالری از دیتابیس ممکن نشد: " + ex.GetBaseException().Message;
+            }
+            return View(vm);
         }
 
         [HttpPost, ValidateAntiForgeryToken]
@@ -185,19 +194,32 @@ namespace Ghaforv3.Areas.Admin.Controllers
         {
             var p = db.Products.Find(id);
             if (p == null) return HttpNotFound();
-            int added = 0, order = (db.ProductImages.Where(i => i.ProductId == id).Max(i => (int?)i.SortOrder) ?? 0) + 1;
-            int existing = db.ProductImages.Count(i => i.ProductId == id);
+            int added = 0, order, existing;
             string firstError = null;
-            foreach (var f in (files ?? new HttpPostedFileBase[0]).Where(f => f != null && f.ContentLength > 0))
+            var savedUrls = new List<string>();
+            try
             {
-                if (existing + added >= 12) { firstError = "حداکثر ۱۲ عکس برای هر محصول"; break; }
-                string err;
-                var url = ImageUpload.Save(Server, f, p.Slug + "-g", out err);
-                if (err != null) { if (firstError == null) firstError = err; continue; }
-                db.ProductImages.Add(new ProductImage { ProductId = id, ImageUrl = url, SortOrder = order++ });
-                added++;
+                order = (db.ProductImages.Where(i => i.ProductId == id).Max(i => (int?)i.SortOrder) ?? 0) + 1;
+                existing = db.ProductImages.Count(i => i.ProductId == id);
+                foreach (var f in (files ?? new HttpPostedFileBase[0]).Where(f => f != null && f.ContentLength > 0))
+                {
+                    if (existing + added >= 12) { firstError = "حداکثر ۱۲ عکس برای هر محصول"; break; }
+                    string err;
+                    var url = ImageUpload.Save(Server, f, p.Slug + "-g", out err);
+                    if (err != null) { if (firstError == null) firstError = err; continue; }
+                    savedUrls.Add(url);
+                    db.ProductImages.Add(new ProductImage { ProductId = id, ImageUrl = url, SortOrder = order++ });
+                    added++;
+                }
+                if (added > 0) db.SaveChanges();
             }
-            if (added > 0) db.SaveChanges();
+            catch (Exception ex)
+            {
+                // اگر ذخیره نشد، فایل‌های نیمه‌کاره پاک می‌شوند و علت واقعی نشان داده می‌شود (نه صفحهٔ ۵۰۰)
+                foreach (var u in savedUrls) ImageUpload.Delete(Server, u);
+                TempData["err"] = "ذخیرهٔ عکس‌ها انجام نشد: " + ex.GetBaseException().Message;
+                return RedirectToAction("Images", new { id });
+            }
             if (added > 0) TempData["ok"] = added + " عکس اضافه شد";
             if (firstError != null) TempData["err"] = firstError;
             return RedirectToAction("Images", new { id });

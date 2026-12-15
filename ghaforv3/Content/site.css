@@ -289,8 +289,8 @@ body{padding-bottom:84px}
   body{max-width:760px}
   .bottom-nav{max-width:760px}
   .grid{grid-template-columns:repeat(3,1fr)}
-  .hero{min-height:260px;padding:36px 32px}
-  .hero h1{font-size:2rem}
+  .hero{min-height:200px;padding:28px 28px}
+  .hero h1{font-size:1.6rem}
 }
 
 /* صفحهٔ خطا */
