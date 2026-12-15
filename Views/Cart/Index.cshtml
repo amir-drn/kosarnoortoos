@@ -1,0 +1,72 @@
+﻿@model Ghaforv3.Models.Cart
+@{ ViewBag.Title = "سبد خرید"; }
+
+<div class="page-head"><h1>سبد خرید</h1><small class="muted">@Fa.Num(Model.Count) کالا</small></div>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="empty">
+        <div>🛒</div>
+        <p>سبد خرید شما خالی است.</p>
+        <a class="btn" href="@Url.Action("Index", "Products")">رفتن به فروشگاه</a>
+    </div>
+}
+else
+{
+    <div class="cart-wrap">
+    <div class="clist">
+        @foreach (var it in Model.Items)
+        {
+            var url = Url.Action("Details", "Products", new { slug = it.Slug });
+            <article class="citem">
+                <a class="cthumb" href="@url">
+                    @if (!string.IsNullOrEmpty(it.ImageUrl)) { <img src="@Url.Content(it.ImageUrl)" alt="@(it.Title)" /> } else { <span>💡</span> }
+                </a>
+                <div class="cinfo">
+                    <a class="ctitle" href="@url">@(it.Title)</a>
+                    @if (!string.IsNullOrEmpty(it.BodyColor) || !string.IsNullOrEmpty(it.LightColor))
+                    {
+                        <div class="copts">
+                            @if (!string.IsNullOrEmpty(it.BodyColor)) { <span class="copt"><i class="dot" style="--c:@Ghaforv3.Models.ProductOptions.Swatch(it.BodyColor, false)"></i>بدنه: @it.BodyColor</span> }
+                            @if (!string.IsNullOrEmpty(it.LightColor)) { <span class="copt"><i class="dot light" style="--c:@Ghaforv3.Models.ProductOptions.Swatch(it.LightColor, true)"></i>نور: @it.LightColor</span> }
+                        </div>
+                    }
+                    @if (it.IsCustom) { <small class="custom-tag">☎ @Ghaforv3.Helpers.Site.CustomPriceText</small> }
+                    else { <small class="muted">@Fa.Money(it.UnitPrice) تومان</small> }
+                    <div class="crow">
+                        <form method="post" action="@Url.Action("Update", "Cart")" class="qty">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="line" value="@(it.LineId)" />
+                            <button type="submit" name="qty" value="@(it.Quantity + 1)" aria-label="افزایش">+</button>
+                            <span class="qn">@Fa.Num(it.Quantity)</span>
+                            <button type="submit" name="qty" value="@(it.Quantity - 1)" aria-label="کاهش">−</button>
+                        </form>
+                        @if (it.IsCustom) { <b>سفارشی</b> } else { <b>@Fa.Money(it.Total)</b> }
+                        <form method="post" action="@Url.Action("Remove", "Cart")">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="line" value="@(it.LineId)" />
+                            <button type="submit" class="rm" aria-label="حذف">🗑</button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+        }
+    </div>
+
+    <section class="summary">
+        @{ var free = Ghaforv3.Helpers.Site.IsFreeShipping(Model.Total); var thr = Ghaforv3.Helpers.Site.FreeShippingFrom; var allCustom = Model.AllCustom; }
+        <div class="sum-row"><span>جمع کالاها</span><b>@(allCustom ? "سفارشی" : Fa.Money(Model.Total) + " تومان")</b></div>
+        @if (!allCustom) { <div class="sum-row"><span>هزینهٔ ارسال</span><b>@(free ? "رایگان" : "در مرحلهٔ بعد")</b></div> }
+        @if (Model.HasCustom) { <small class="custom-note">@Ghaforv3.Helpers.Site.CustomInvoiceText</small> }
+        @if (!allCustom && !free && thr > 0)
+        {
+            <small class="muted">با @Fa.Money(thr - Model.Total) تومان خرید بیشتر، ارسال <b>رایگان</b> می‌شود.</small>
+        }
+        @if (!allCustom && !free)
+        {
+            <small class="muted">در مرحلهٔ ثبت سفارش، «پیش‌کرایه» یا «پس‌کرایه» و شرکت حمل را انتخاب می‌کنی.</small>
+        }
+        <a class="add-btn center" href="@Url.Action("Index", "Checkout")">ادامه و ثبت سفارش ‹</a>
+    </section>
+    </div>
+}
