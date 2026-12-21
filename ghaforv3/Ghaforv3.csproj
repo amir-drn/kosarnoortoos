@@ -184,6 +184,7 @@
     <Compile Include="Areas\Admin\Controllers\AdminBrandsController.cs" />
     <Compile Include="Helpers\PaymentGateways.cs" />
     <Compile Include="Helpers\MellatGateway.cs" />
+    <Content Include="Scripts\mellat-go.js" />
     <Compile Include="Helpers\Asset.cs" />
     <Compile Include="Helpers\Fa.cs" />
     <Compile Include="Helpers\OrderService.cs" />
@@ -266,6 +267,8 @@
     <Content Include="Content\Fonts\Peyda-Medium.ttf" />
     <Content Include="Content\Fonts\Peyda-SemiBold.ttf" />
     <Content Include="Areas\Admin\Views\Web.config" />
+    <Compile Include="Helpers\MellatGateway.cs" />
+    <Compile Include="Controllers\MellatController.cs" />
     <None Include="Scripts\jquery-3.7.0.intellisense.js" />
     <Content Include="Scripts\jquery-3.7.0.js" />
     <Content Include="Scripts\jquery-3.7.0.min.js" />
