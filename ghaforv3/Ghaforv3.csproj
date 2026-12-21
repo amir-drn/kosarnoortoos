@@ -145,7 +145,6 @@
     </Compile>
     <Compile Include="Helpers\ImageHelper.cs" />
     <Compile Include="Helpers\ImageUpload.cs" />
-    <Compile Include="Helpers\MellatGateway.cs" />
     <Compile Include="Models\AccountViewModels.cs" />
     <Compile Include="Models\Address.cs" />
     <Compile Include="Models\AdminViewModels.cs" />
@@ -186,15 +185,11 @@
     <Compile Include="Helpers\PaymentGateways.cs" />
     <Compile Include="Helpers\Asset.cs" />
     <Compile Include="Helpers\MellatGateway.cs" />
-    <Compile Include="Controllers\MellatController.cs" /> 
+    <Compile Include="Controllers\MellatController.cs" />
     <Compile Include="Helpers\Fa.cs" />
     <Compile Include="Helpers\OrderService.cs" />
     <Compile Include="Helpers\Site.cs" />
     <Compile Include="Models\ProductOptions.cs" />
-    <Compile Include="Models\Setting.cs" />
-    <Compile Include="Helpers\ShopSettings.cs" />
-    <Compile Include="Areas\Admin\Controllers\AdminSettingsController.cs" />
-    <Compile Include="Helpers\PersianDigits.cs" />
     <Compile Include="Helpers\CsvReader.cs" />
     <Compile Include="Helpers\XlsxReader.cs" />
     <Compile Include="Helpers\XlsxWriter.cs" />
@@ -278,7 +273,6 @@
     <Content Include="Scripts\jquery.validate.min.js" />
     <Content Include="Scripts\jquery.validate.unobtrusive.js" />
     <Content Include="Scripts\jquery.validate.unobtrusive.min.js" />
-    <Content Include="Scripts\mellat-go.js" />
     <Content Include="Scripts\modernizr-2.8.3.js" />
     <Content Include="Scripts\site.js" />
     <Content Include="Views\Payment\Demo.cshtml" />
@@ -307,7 +301,6 @@
     <Content Include="Views\Shared\_Invoice.cshtml" />
     <Content Include="Areas\Admin\Views\AdminProducts\Import.cshtml" />
     <Content Include="Areas\Admin\Views\AdminProducts\ImportPreview.cshtml" />
-    <Content Include="Areas\Admin\Views\AdminSettings\Index.cshtml" />
     <Content Include="Web.config" />
     <Content Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
@@ -333,7 +326,6 @@
     <Content Include="Views\Shared\_AdminPager.cshtml" />
     <Content Include="Views\Account\Index.cshtml" />
     <Content Include="Views\Account\Register.cshtml" />
-    <Content Include="Views\Mellat\Go.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
