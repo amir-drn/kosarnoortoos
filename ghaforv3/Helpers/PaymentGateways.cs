@@ -113,12 +113,14 @@ namespace Ghaforv3.Helpers
         public static IPaymentGateway Current(HttpRequestBase req)
         {
             if (string.Equals(Site.Gateway, "ZarinPal", StringComparison.OrdinalIgnoreCase)) return new ZarinPalGateway();
+            if (string.Equals(Site.Gateway, "Mellat", StringComparison.OrdinalIgnoreCase)) return new MellatGateway();
             return req.IsLocal ? new DemoGateway() : null;
         }
 
         public static IPaymentGateway ByName(string name, HttpRequestBase req)
         {
             if (name == "ZarinPal") return new ZarinPalGateway();
+            if (name == "Mellat") return new MellatGateway();
             if (name == "Demo" && req.IsLocal) return new DemoGateway();
             return null;
         }

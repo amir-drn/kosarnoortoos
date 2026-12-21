@@ -30,7 +30,8 @@ namespace Ghaforv3.Controllers
                 return RedirectToAction("Details", "Orders", new { id = order.Id });
             }
             var origin = Site.Origin(Request);
-            var start = gw.Start(order, origin + Url.Action("Callback", "Payment"), Me.Mobile, origin + Url.Action("Demo", "Payment"));
+            var mellat = gw.Name == "Mellat";
+            var start = gw.Start(order, origin + (mellat ? Url.Action("Callback", "Mellat") : Url.Action("Callback", "Payment")), Me.Mobile, origin + Url.Action("Demo", "Payment"));
             if (!start.Ok)
             {
                 TempData["err"] = start.Error;
@@ -42,6 +43,7 @@ namespace Ghaforv3.Controllers
                 RefNumber = start.Authority, IsSuccess = false, CreatedAt = DateTime.Now
             });
             db.SaveChanges();
+            if (mellat) return RedirectToAction("Go", "Mellat", new { authority = start.Authority });   // صفحهٔ POST خودکار به بانک
             return Redirect(start.RedirectUrl);
         }
 

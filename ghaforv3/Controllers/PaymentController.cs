@@ -60,6 +60,20 @@ namespace Ghaforv3.Controllers
             return Done(order);
         }
 
+        // نتیجهٔ پرداخت ملت (MellatController.Callback به اینجا می‌فرستد). پیام فقط از وضعیت واقعی دیتابیس ساخته می‌شود.
+        public ActionResult MellatDone(int id, int c)
+        {
+            var pay = db.Payments.Include(p => p.Order).FirstOrDefault(p => p.Id == id && p.Gateway == "Mellat");
+            if (pay == null) return HttpNotFound();
+            if (pay.IsSuccess && pay.Order.Status == OrderService.Canceled)
+                TempData["err"] = "پرداخت انجام شد اما موجودی کالا تمام شده بود. مبلغ بازگردانده می‌شود؛ با پشتیبانی تماس بگیر. کد پیگیری: " + Fa.Digits(pay.RefNumber);
+            else if (pay.IsSuccess)
+                TempData["ok"] = "پرداخت با موفقیت انجام شد. کد پیگیری: " + Fa.Digits(pay.RefNumber);
+            else
+                TempData["err"] = (c == 17 ? "پرداخت لغو شد." : MellatGateway.Message(c)) + " تا پایان مهلت می‌توانی دوباره پرداخت کنی.";
+            return Done(pay.Order);
+        }
+
         // ---------- بانک آزمایشی (فقط localhost) ----------
         public ActionResult Demo(string authority)
         {
