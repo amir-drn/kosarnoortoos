@@ -183,6 +183,7 @@
     <Compile Include="Areas\Admin\Controllers\AdminBannersController.cs" />
     <Compile Include="Areas\Admin\Controllers\AdminBrandsController.cs" />
     <Compile Include="Helpers\PaymentGateways.cs" />
+    <Compile Include="Helpers\MellatGateway.cs" />
     <Compile Include="Helpers\Asset.cs" />
     <Compile Include="Helpers\Fa.cs" />
     <Compile Include="Helpers\OrderService.cs" />
