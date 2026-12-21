@@ -184,12 +184,14 @@
     <Compile Include="Areas\Admin\Controllers\AdminBrandsController.cs" />
     <Compile Include="Helpers\PaymentGateways.cs" />
     <Compile Include="Helpers\Asset.cs" />
-    <Compile Include="Helpers\MellatGateway.cs" />
-    <Compile Include="Controllers\MellatController.cs" />
     <Compile Include="Helpers\Fa.cs" />
     <Compile Include="Helpers\OrderService.cs" />
     <Compile Include="Helpers\Site.cs" />
     <Compile Include="Models\ProductOptions.cs" />
+    <Compile Include="Models\Setting.cs" />
+    <Compile Include="Helpers\ShopSettings.cs" />
+    <Compile Include="Areas\Admin\Controllers\AdminSettingsController.cs" />
+    <Compile Include="Helpers\PersianDigits.cs" />
     <Compile Include="Helpers\CsvReader.cs" />
     <Compile Include="Helpers\XlsxReader.cs" />
     <Compile Include="Helpers\XlsxWriter.cs" />
@@ -276,8 +278,6 @@
     <Content Include="Scripts\modernizr-2.8.3.js" />
     <Content Include="Scripts\site.js" />
     <Content Include="Views\Payment\Demo.cshtml" />
-    <Content Include="Views\Mellat\Go.cshtml" />
-    <Content Include="Scripts\mellat-go.js" />
     <Content Include="Views\Addresses\Index.cshtml" />
     <Content Include="Views\Addresses\Edit.cshtml" />
     <Content Include="Views\Pages\Privacy.cshtml" />
@@ -301,6 +301,7 @@
     <Content Include="Views\Shared\_Invoice.cshtml" />
     <Content Include="Areas\Admin\Views\AdminProducts\Import.cshtml" />
     <Content Include="Areas\Admin\Views\AdminProducts\ImportPreview.cshtml" />
+    <Content Include="Areas\Admin\Views\AdminSettings\Index.cshtml" />
     <Content Include="Web.config" />
     <Content Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
