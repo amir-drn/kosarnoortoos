@@ -1,0 +1,22 @@
+﻿@model Ghaforv3.Helpers.MellatGoVm
+@{ Layout = null; }
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><meta name="robots" content="noindex" />
+<title>انتقال به درگاه پرداخت</title>
+<link href="@Ghaforv3.Helpers.Asset.Url("~/Content/site.css")" rel="stylesheet" /><link href="@Ghaforv3.Helpers.Asset.Url("~/Content/auth.css")" rel="stylesheet" /></head>
+<body class="err-page">
+<main class="auth" style="width:100%;max-width:440px">
+    <h1>انتقال به درگاه پرداخت ملت</h1>
+    <p>سفارش #@Fa.Num(Model.OrderId) · مبلغ <b>@Fa.Money(Model.Amount) تومان</b></p>
+    @if (Model.Test)
+    {
+        <p class="muted">⚠ حالت آزمایشی: به سرور تست بانک وصل می‌شوی (MellatTest=true در Web.config).</p>
+    }
+    <form id="bankForm" method="post" action="@Model.PayUrl">
+        <input type="hidden" name="RefId" value="@Model.RefId" />
+        <button class="add-btn" type="submit">ادامه به صفحهٔ پرداخت</button>
+    </form>
+    <p class="muted">چند لحظه صبر کن؛ اگر خودکار منتقل نشدی، روی دکمه بزن.</p>
+</main>
+<script src="@Ghaforv3.Helpers.Asset.Url("~/Scripts/mellat-go.js")"></script>
+</body></html>
