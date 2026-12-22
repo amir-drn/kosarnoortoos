@@ -1,12 +1,13 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props" Condition="Exists('..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props')" />
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProductVersion>
-    </ProductVersion>
+    <ProductVersion></ProductVersion>
     <SchemaVersion>2.0</SchemaVersion>
     <ProjectGuid>{AA22C311-136E-4023-9139-A04B0ABCE938}</ProjectGuid>
     <ProjectTypeGuids>{349c5851-65df-11da-9384-00065b846f21};{fae04ec0-301f-11d3-bf4b-00c04f79efbc}</ProjectTypeGuids>
@@ -23,9 +24,9 @@
     <IISExpressWindowsAuthentication />
     <IISExpressUseClassicPipelineMode />
     <UseGlobalApplicationHostFile />
-    <NuGetPackageImportStamp>
-    </NuGetPackageImportStamp>
+    <NuGetPackageImportStamp></NuGetPackageImportStamp>
   </PropertyGroup>
+
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
     <DebugSymbols>true</DebugSymbols>
     <DebugType>full</DebugType>
@@ -35,6 +36,7 @@
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
+
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <DebugSymbols>true</DebugSymbols>
     <DebugType>pdbonly</DebugType>
@@ -44,6 +46,7 @@
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
+
   <ItemGroup>
     <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
       <HintPath>..\packages\EntityFramework.6.4.4\lib\net45\EntityFramework.dll</HintPath>
@@ -76,10 +79,8 @@
       <Private>True</Private>
       <HintPath>..\packages\Microsoft.Web.Infrastructure.2.0.0\lib\net40\Microsoft.Web.Infrastructure.dll</HintPath>
     </Reference>
-    <Reference Include="System.Net.Http">
-    </Reference>
-    <Reference Include="System.Net.Http.WebRequest">
-    </Reference>
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Net.Http.WebRequest" />
     <Reference Include="System.Web.Helpers, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
       <Private>True</Private>
       <HintPath>..\packages\Microsoft.AspNet.WebPages.3.2.9\lib\net45\System.Web.Helpers.dll</HintPath>
@@ -119,11 +120,13 @@
       <HintPath>..\packages\Antlr.3.5.0.2\lib\Antlr3.Runtime.dll</HintPath>
     </Reference>
   </ItemGroup>
+
   <ItemGroup>
     <Reference Include="Microsoft.CodeDom.Providers.DotNetCompilerPlatform">
       <HintPath>..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\lib\net45\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.dll</HintPath>
     </Reference>
   </ItemGroup>
+
   <ItemGroup>
     <Compile Include="App_Start\BundleConfig.cs" />
     <Compile Include="App_Start\FilterConfig.cs" />
@@ -135,16 +138,45 @@
     <Compile Include="Areas\Admin\Controllers\AdminProductsController.cs" />
     <Compile Include="Areas\Admin\Controllers\AdminUsersController.cs" />
     <Compile Include="Areas\Admin\Controllers\BaseAdminController.cs" />
+    <Compile Include="Areas\Admin\Controllers\AdminBannersController.cs" />
+    <Compile Include="Areas\Admin\Controllers\AdminBrandsController.cs" />
+    <Compile Include="Areas\Admin\Controllers\AdminSettingsController.cs" />
+
     <Compile Include="Controllers\AccountController.cs" />
     <Compile Include="Controllers\CartController.cs" />
     <Compile Include="Controllers\ErrorController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\ProductsController.cs" />
+    <Compile Include="Controllers\SeoController.cs" />
+    <Compile Include="Controllers\PaymentController.cs" />
+    <Compile Include="Controllers\WishlistController.cs" />
+    <Compile Include="Controllers\PagesController.cs" />
+    <Compile Include="Controllers\OrdersController.cs" />
+    <Compile Include="Controllers\CheckoutController.cs" />
+    <Compile Include="Controllers\AddressesController.cs" />
+
+    <Compile Include="Controllers\ShopController.cs" />
+    <Compile Include="Controllers\MellatController.cs" />
+
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
+
     <Compile Include="Helpers\ImageHelper.cs" />
     <Compile Include="Helpers\ImageUpload.cs" />
+    <Compile Include="Helpers\PaymentGateways.cs" />
+    <Compile Include="Helpers\MellatGateway.cs" />
+    <Compile Include="Helpers\Asset.cs" />
+    <Compile Include="Helpers\Fa.cs" />
+    <Compile Include="Helpers\OrderService.cs" />
+    <Compile Include="Helpers\Site.cs" />
+    <Compile Include="Helpers\ShopSettings.cs" />
+    <Compile Include="Helpers\PersianDigits.cs" />
+    <Compile Include="Helpers\CsvReader.cs" />
+    <Compile Include="Helpers\XlsxReader.cs" />
+    <Compile Include="Helpers\XlsxWriter.cs" />
+    <Compile Include="Helpers\ProductImporter.cs" />
+
     <Compile Include="Models\AccountViewModels.cs" />
     <Compile Include="Models\Address.cs" />
     <Compile Include="Models\AdminViewModels.cs" />
@@ -161,9 +193,15 @@
     <Compile Include="Models\ProductImage.cs" />
     <Compile Include="Models\ProductListViewModel.cs" />
     <Compile Include="Models\Roles.cs" />
-    <Compile Include="Data\Ghaforv3Db.cs" />
+    <Compile Include="Models\ShopViewModels.cs" />
+    <Compile Include="Models\ProductOptions.cs" />
+    <Compile Include="Models\Setting.cs" />
     <Compile Include="Models\User.cs" />
+
+    <Compile Include="Data\Ghaforv3Db.cs" />
+
     <Compile Include="Properties\AssemblyInfo.cs" />
+
     <Compile Include="Security\AdminAuthorizeAttribute.cs" />
     <Compile Include="Security\CurrentUser.cs" />
     <Compile Include="Security\Digits.cs" />
@@ -171,41 +209,14 @@
     <Compile Include="Security\PasswordHasher.cs" />
     <Compile Include="Security\ValidateAjaxAntiForgeryTokenAttribute.cs" />
     <Compile Include="Security\UserAuthorizeAttribute.cs" />
-    <Compile Include="Controllers\SeoController.cs" />
-    <Compile Include="Controllers\PaymentController.cs" />
-    <Compile Include="Controllers\WishlistController.cs" />
-    <Compile Include="Controllers\PagesController.cs" />
-    <Compile Include="Controllers\OrdersController.cs" />
-    <Compile Include="Controllers\CheckoutController.cs" />
-    <Compile Include="Controllers\AddressesController.cs" />
-    <Compile Include="Controllers\ShopController.cs" />
-    <Compile Include="Models\ShopViewModels.cs" />
-    <Compile Include="Areas\Admin\Controllers\AdminBannersController.cs" />
-    <Compile Include="Areas\Admin\Controllers\AdminBrandsController.cs" />
-    <Compile Include="Helpers\PaymentGateways.cs" />
-    <Compile Include="Helpers\MellatGateway.cs" />
-    <Content Include="Scripts\mellat-go.js" />
-    <Compile Include="Helpers\Asset.cs" />
-    <Compile Include="Helpers\Fa.cs" />
-    <Compile Include="Helpers\OrderService.cs" />
-    <Compile Include="Helpers\Site.cs" />
-    <Compile Include="Models\ProductOptions.cs" />
-    <Compile Include="Models\Setting.cs" />
-    <Compile Include="Helpers\ShopSettings.cs" />
-    <Compile Include="Areas\Admin\Controllers\AdminSettingsController.cs" />
-    <Compile Include="Helpers\PersianDigits.cs" />
-    <Compile Include="Helpers\CsvReader.cs" />
-    <Compile Include="Helpers\XlsxReader.cs" />
-    <Compile Include="Helpers\XlsxWriter.cs" />
-    <Compile Include="Helpers\ProductImporter.cs" />
   </ItemGroup>
+
   <ItemGroup>
     <Content Include="Content\Admin\admin.css" />
     <Content Include="Content\auth.css" />
     <Content Include="Content\Site.css" />
     <Content Include="Content\desktop.css" />
-    <Content Include="Scripts\boot.js" />
-    <Content Include="Scripts\admin.js" />
+
     <Content Include="Content\bootstrap-grid.css" />
     <Content Include="Content\bootstrap-grid.min.css" />
     <Content Include="Content\bootstrap-grid.rtl.css" />
@@ -222,6 +233,7 @@
     <Content Include="Content\bootstrap.min.css" />
     <Content Include="Content\bootstrap.rtl.css" />
     <Content Include="Content\bootstrap.rtl.min.css" />
+
     <Content Include="Content\Images\cable-3x2-5-20261024104724.jpg" />
     <Content Include="Content\Images\cable-3x2-5.jpg" />
     <Content Include="Content\Images\fuse-16a-20261024104643.jpg" />
@@ -241,23 +253,7 @@
     <Content Include="Content\Images\socket-earth.jpg" />
     <Content Include="Content\Images\switch-single-20261024104553.jpg" />
     <Content Include="Content\Images\wire-1-5-20261024104450.jpg" />
-    <Content Include="favicon.ico" />
-    <Content Include="Global.asax" />
-    <Content Include="Scripts\bootstrap.bundle.js" />
-    <Content Include="Scripts\bootstrap.bundle.min.js" />
-    <Content Include="Scripts\bootstrap.esm.js" />
-    <Content Include="Scripts\bootstrap.esm.min.js" />
-    <Content Include="Scripts\bootstrap.js" />
-    <Content Include="Scripts\bootstrap.min.js" />
-    <Content Include="Areas\Admin\Views\AdminCategories\Edit.cshtml" />
-    <Content Include="Areas\Admin\Views\AdminCategories\Index.cshtml" />
-    <Content Include="Areas\Admin\Views\AdminOrders\Details.cshtml" />
-    <Content Include="Areas\Admin\Views\AdminOrders\Index.cshtml" />
-    <Content Include="Areas\Admin\Views\AdminProducts\Edit.cshtml" />
-    <Content Include="Areas\Admin\Views\AdminProducts\Index.cshtml" />
-    <Content Include="Areas\Admin\Views\AdminUsers\Edit.cshtml" />
-    <Content Include="Areas\Admin\Views\AdminUsers\Index.cshtml" />
-    <Content Include="Areas\Admin\Views\Admin\Index.cshtml" />
+
     <Content Include="Content\Fonts\bootstrap-icons.woff" />
     <Content Include="Content\Fonts\bootstrap-icons.woff2" />
     <Content Include="Content\Fonts\fa-brands-400.woff2" />
@@ -266,46 +262,9 @@
     <Content Include="Content\Fonts\Peyda-Bold.ttf" />
     <Content Include="Content\Fonts\Peyda-Medium.ttf" />
     <Content Include="Content\Fonts\Peyda-SemiBold.ttf" />
-    <Content Include="Areas\Admin\Views\Web.config" />
-    <Compile Include="Helpers\MellatGateway.cs" />
-    <Compile Include="Controllers\MellatController.cs" />
-    <None Include="Scripts\jquery-3.7.0.intellisense.js" />
-    <Content Include="Scripts\jquery-3.7.0.js" />
-    <Content Include="Scripts\jquery-3.7.0.min.js" />
-    <Content Include="Scripts\jquery-3.7.0.slim.js" />
-    <Content Include="Scripts\jquery-3.7.0.slim.min.js" />
-    <None Include="Scripts\jquery.validate-vsdoc.js" />
-    <Content Include="Scripts\jquery.validate.js" />
-    <Content Include="Scripts\jquery.validate.min.js" />
-    <Content Include="Scripts\jquery.validate.unobtrusive.js" />
-    <Content Include="Scripts\jquery.validate.unobtrusive.min.js" />
-    <Content Include="Scripts\modernizr-2.8.3.js" />
-    <Content Include="Scripts\site.js" />
-    <Content Include="Views\Payment\Demo.cshtml" />
-    <Content Include="Views\Addresses\Index.cshtml" />
-    <Content Include="Views\Addresses\Edit.cshtml" />
-    <Content Include="Views\Pages\Privacy.cshtml" />
-    <Content Include="Views\Pages\Contact.cshtml" />
-    <Content Include="Views\Pages\About.cshtml" />
-    <Content Include="Views\Pages\Shipping.cshtml" />
-    <Content Include="Views\Pages\Terms.cshtml" />
-    <Content Include="Views\Orders\Index.cshtml" />
-    <Content Include="Views\Orders\Details.cshtml" />
-    <Content Include="Views\Checkout\Index.cshtml" />
-    <Content Include="Views\Wishlist\Index.cshtml" />
-    <Content Include="Views\Account\Profile.cshtml" />
-    <Content Include="Views\Account\Password.cshtml" />
-    <Content Include="Areas\Admin\Views\AdminBrands\Index.cshtml" />
-    <Content Include="Areas\Admin\Views\AdminBrands\Edit.cshtml" />
-    <Content Include="Areas\Admin\Views\AdminProducts\Images.cshtml" />
-    <Content Include="Areas\Admin\Views\AdminBanners\Index.cshtml" />
-    <Content Include="Areas\Admin\Views\AdminBanners\Edit.cshtml" />
-    <Content Include="Scripts\invoice.js" />
-    <Content Include="Content\invoice.css" />
-    <Content Include="Views\Shared\_Invoice.cshtml" />
-    <Content Include="Areas\Admin\Views\AdminProducts\Import.cshtml" />
-    <Content Include="Areas\Admin\Views\AdminProducts\ImportPreview.cshtml" />
-    <Content Include="Areas\Admin\Views\AdminSettings\Index.cshtml" />
+
+    <Content Include="favicon.ico" />
+    <Content Include="Global.asax" />
     <Content Include="Web.config" />
     <Content Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
@@ -313,29 +272,98 @@
     <Content Include="Web.Release.config">
       <DependentUpon>Web.config</DependentUpon>
     </Content>
+
+    <Content Include="Scripts\boot.js" />
+    <Content Include="Scripts\admin.js" />
+    <Content Include="Scripts\mellat-go.js" />
+    <Content Include="Scripts\bootstrap.bundle.js" />
+    <Content Include="Scripts\bootstrap.bundle.min.js" />
+    <Content Include="Scripts\bootstrap.esm.js" />
+    <Content Include="Scripts\bootstrap.esm.min.js" />
+    <Content Include="Scripts\bootstrap.js" />
+    <Content Include="Scripts\bootstrap.min.js" />
+    <Content Include="Scripts\jquery-3.7.0.js" />
+    <Content Include="Scripts\jquery-3.7.0.min.js" />
+    <Content Include="Scripts\jquery-3.7.0.slim.js" />
+    <Content Include="Scripts\jquery-3.7.0.slim.min.js" />
+    <Content Include="Scripts\jquery.validate.js" />
+    <Content Include="Scripts\jquery.validate.min.js" />
+    <Content Include="Scripts\jquery.validate.unobtrusive.js" />
+    <Content Include="Scripts\jquery.validate.unobtrusive.min.js" />
+    <Content Include="Scripts\modernizr-2.8.3.js" />
+    <Content Include="Scripts\site.js" />
+    <Content Include="Scripts\invoice.js" />
+
     <Content Include="Views\Web.config" />
     <Content Include="Views\_ViewStart.cshtml" />
+
     <Content Include="Views\Shared\Error.cshtml" />
     <Content Include="Views\Shared\_Layout.cshtml" />
-    <Content Include="Views\Home\Index.cshtml" />
     <Content Include="Views\Shared\_ProductCard.cshtml" />
     <Content Include="Views\Shared\_Cats.cshtml" />
+    <Content Include="Views\Shared\_AdminLayout.cshtml" />
+    <Content Include="Views\Shared\_AdminPager.cshtml" />
+    <Content Include="Views\Shared\_Invoice.cshtml" />
+
+    <Content Include="Views\Home\Index.cshtml" />
     <Content Include="Views\Products\Details.cshtml" />
     <Content Include="Views\Products\Index.cshtml" />
     <Content Include="Views\Cart\Index.cshtml" />
     <Content Include="Views\Cart\_Badge.cshtml" />
+
     <Content Include="Views\Account\Denied.cshtml" />
     <Content Include="Views\Account\Login.cshtml" />
     <Content Include="Views\Account\Setup.cshtml" />
-    <Content Include="Views\Shared\_AdminLayout.cshtml" />
-    <Content Include="Views\Shared\_AdminPager.cshtml" />
     <Content Include="Views\Account\Index.cshtml" />
     <Content Include="Views\Account\Register.cshtml" />
+    <Content Include="Views\Account\Profile.cshtml" />
+    <Content Include="Views\Account\Password.cshtml" />
+
+    <Content Include="Views\Payment\Demo.cshtml" />
+    <Content Include="Views\Payment\Go.cshtml" />
+    <Content Include="Views\Mellat\Go.cshtml" />
+
+    <Content Include="Views\Addresses\Index.cshtml" />
+    <Content Include="Views\Addresses\Edit.cshtml" />
+
+    <Content Include="Views\Pages\Privacy.cshtml" />
+    <Content Include="Views\Pages\Contact.cshtml" />
+    <Content Include="Views\Pages\About.cshtml" />
+    <Content Include="Views\Pages\Shipping.cshtml" />
+    <Content Include="Views\Pages\Terms.cshtml" />
+
+    <Content Include="Views\Orders\Index.cshtml" />
+    <Content Include="Views\Orders\Details.cshtml" />
+    <Content Include="Views\Checkout\Index.cshtml" />
+    <Content Include="Views\Wishlist\Index.cshtml" />
+
+    <Content Include="Areas\Admin\Views\Web.config" />
+    <Content Include="Areas\Admin\Views\AdminCategories\Edit.cshtml" />
+    <Content Include="Areas\Admin\Views\AdminCategories\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\AdminOrders\Details.cshtml" />
+    <Content Include="Areas\Admin\Views\AdminOrders\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\AdminProducts\Edit.cshtml" />
+    <Content Include="Areas\Admin\Views\AdminProducts\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\AdminProducts\Images.cshtml" />
+    <Content Include="Areas\Admin\Views\AdminProducts\Import.cshtml" />
+    <Content Include="Areas\Admin\Views\AdminProducts\ImportPreview.cshtml" />
+    <Content Include="Areas\Admin\Views\AdminUsers\Edit.cshtml" />
+    <Content Include="Areas\Admin\Views\AdminUsers\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\Admin\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\AdminBrands\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\AdminBrands\Edit.cshtml" />
+    <Content Include="Areas\Admin\Views\AdminBanners\Index.cshtml" />
+    <Content Include="Areas\Admin\Views\AdminBanners\Edit.cshtml" />
+    <Content Include="Areas\Admin\Views\AdminSettings\Index.cshtml" />
+
+    <Content Include="Content\invoice.css" />
   </ItemGroup>
+
   <ItemGroup>
     <Folder Include="App_Data\" />
     <Folder Include="Content\Temp\" />
   </ItemGroup>
+
   <ItemGroup>
     <Content Include="Content\bootstrap.rtl.min.css.map" />
     <Content Include="Content\bootstrap.rtl.css.map" />
@@ -353,7 +381,11 @@
     <Content Include="Content\bootstrap-grid.rtl.css.map" />
     <Content Include="Content\bootstrap-grid.min.css.map" />
     <Content Include="Content\bootstrap-grid.css.map" />
+
     <None Include="packages.config" />
+    <None Include="Scripts\jquery-3.7.0.intellisense.js" />
+    <None Include="Scripts\jquery.validate-vsdoc.js" />
+
     <Content Include="Scripts\bootstrap.min.js.map" />
     <Content Include="Scripts\bootstrap.js.map" />
     <Content Include="Scripts\bootstrap.esm.min.js.map" />
@@ -363,18 +395,20 @@
     <Content Include="Scripts\jquery-3.7.0.slim.min.map" />
     <Content Include="Scripts\jquery-3.7.0.min.map" />
   </ItemGroup>
-  <ItemGroup>
-  </ItemGroup>
+
   <PropertyGroup>
     <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>
     <VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>
   </PropertyGroup>
+
   <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
   <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$(VSToolsPath)' != ''" />
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" Condition="false" />
+
   <Target Name="MvcBuildViews" AfterTargets="AfterBuild" Condition="'$(MvcBuildViews)'=='true'">
     <AspNetCompiler VirtualPath="temp" PhysicalPath="$(WebProjectOutputDir)" />
   </Target>
+
   <ProjectExtensions>
     <VisualStudio>
       <FlavorProperties GUID="{349c5851-65df-11da-9384-00065b846f21}">
@@ -386,22 +420,16 @@
           <IISUrl>http://localhost:10636/</IISUrl>
           <NTLMAuthentication>False</NTLMAuthentication>
           <UseCustomServer>False</UseCustomServer>
-          <CustomServerUrl>
-          </CustomServerUrl>
+          <CustomServerUrl></CustomServerUrl>
           <SaveServerSettingsInUserFile>False</SaveServerSettingsInUserFile>
         </WebProjectProperties>
       </FlavorProperties>
     </VisualStudio>
   </ProjectExtensions>
-  <!-- To modify your build process, add your task inside one of the targets below and uncomment it.
-       Other similar extension points exist, see Microsoft.Common.targets.
-  <Target Name="BeforeBuild">
-  </Target>
-  <Target Name="AfterBuild">
-  </Target> -->
+
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
     <PropertyGroup>
-      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them. For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
     </PropertyGroup>
     <Error Condition="!Exists('..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.2.0.1\build\net46\Microsoft.CodeDom.Providers.DotNetCompilerPlatform.props'))" />
   </Target>
