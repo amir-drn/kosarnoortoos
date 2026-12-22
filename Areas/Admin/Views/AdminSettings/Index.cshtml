@@ -1,0 +1,56 @@
+﻿@model Ghaforv3.Models.ShippingSettingsVm
+@{ Layout = "~/Views/Shared/_AdminLayout.cshtml"; ViewBag.Title = "تنظیمات ارسال و رنگ سفارشی"; }
+
+@using (Html.BeginForm("Save", "AdminSettings", FormMethod.Post, new { @class = "a-form" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "a-err" })
+
+    <h2 class="a-h">ارسال رایگان</h2>
+    <div class="f">
+        @Html.LabelFor(m => m.FreeShippingFrom)
+        @Html.TextBoxFor(m => m.FreeShippingFrom, new { dir = "ltr", inputmode = "numeric", placeholder = "مثلاً 2000000" })
+        @Html.ValidationMessageFor(m => m.FreeShippingFrom, "", new { @class = "a-err" })
+        <small class="muted">اگر جمع کالاهای سفارش به این مبلغ (یا بیشتر) برسد، ارسال برای مشتری رایگان می‌شود. <b>۰</b> = غیرفعال.</small>
+    </div>
+
+    <h2 class="a-h">هزینهٔ ارسال</h2>
+    <label class="chk">@Html.CheckBoxFor(m => m.Prepay) @Html.DisplayNameFor(m => m.Prepay)</label>
+    <div class="f">
+        @Html.LabelFor(m => m.ShippingFee)
+        @Html.TextBoxFor(m => m.ShippingFee, new { dir = "ltr", inputmode = "numeric", placeholder = "مثلاً 80000" })
+        @Html.ValidationMessageFor(m => m.ShippingFee, "", new { @class = "a-err" })
+        <small class="muted">پیش‌کرایه: این مبلغ به فاکتور اضافه و آنلاین پرداخت می‌شود.</small>
+    </div>
+    <label class="chk">@Html.CheckBoxFor(m => m.Postpay) @Html.DisplayNameFor(m => m.Postpay)</label>
+    <small class="muted">پس‌کرایه: هزینه‌ای به فاکتور اضافه نمی‌شود؛ مشتری هنگام تحویل بسته به شرکت حمل می‌پردازد.</small>
+
+    <h2 class="a-h">شرکت‌های حمل</h2>
+    <div class="f">
+        @Html.LabelFor(m => m.Carriers)
+        @Html.TextAreaFor(m => m.Carriers, 5, 30, null)
+        @Html.ValidationMessageFor(m => m.Carriers, "", new { @class = "a-err" })
+        <small class="muted">مثال: پست، پست پیشتاز، تیپاکس، ماهکس، چاپار، باربری اتوبوس. مشتری هنگام ثبت سفارش یکی را انتخاب می‌کند.</small>
+    </div>
+    <div class="f">
+        @Html.LabelFor(m => m.ShippingInfo)
+        @Html.TextAreaFor(m => m.ShippingInfo, 3, 30, null)
+        @Html.ValidationMessageFor(m => m.ShippingInfo, "", new { @class = "a-err" })
+    </div>
+
+    <h2 class="a-h">رنگ سفارشی</h2>
+    <div class="f">
+        @Html.LabelFor(m => m.CustomPriceText)
+        @Html.TextBoxFor(m => m.CustomPriceText, new { maxlength = 60, placeholder = "تماس بگیرید" })
+        @Html.ValidationMessageFor(m => m.CustomPriceText, "", new { @class = "a-err" })
+        <small class="muted">وقتی مشتری رنگ سفارشی را انتخاب می‌کند، این متن به‌جای قیمت نشان داده می‌شود. خالی = «تماس بگیرید».</small>
+    </div>
+    <div class="f">
+        @Html.LabelFor(m => m.CustomInvoiceText)
+        @Html.TextAreaFor(m => m.CustomInvoiceText, 3, 30, null)
+        @Html.ValidationMessageFor(m => m.CustomInvoiceText, "", new { @class = "a-err" })
+        <small class="muted">زیر همان کالا در فاکتور چاپ می‌شود و در سبد، پرداخت و صفحهٔ سفارش مشتری هم دیده می‌شود. خالی = متن پیش‌فرض. برای هر محصول، رنگ سفارشی را در «ویرایش محصول» با نوشتن <b dir="ltr">سبز=سفارشی</b> تعریف کن.</small>
+    </div>
+
+    <button class="a-btn" type="submit">ذخیره</button>
+}

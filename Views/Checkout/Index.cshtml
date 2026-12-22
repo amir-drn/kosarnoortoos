@@ -1,0 +1,100 @@
+﻿@model Ghaforv3.Models.CheckoutVm
+@{ ViewBag.Title = "ثبت سفارش"; ViewBag.NoIndex = true; }
+
+<div class="page-head"><h1>ثبت سفارش</h1></div>
+
+@using (Html.BeginForm("Place", "Checkout", FormMethod.Post, new { @class = "cart-wrap checkout" }))
+{
+    @Html.AntiForgeryToken()
+    <div class="co-main">
+        @Html.ValidationSummary(true, "", new { @class = "err-note" })
+
+        <section class="co-box">
+            <h2>آدرس تحویل</h2>
+            @foreach (var a in Model.Addresses)
+            {
+                <label class="addr-opt">
+                    <input type="radio" name="addressId" value="@(a.Id)" @(Model.AddressId == a.Id ? "checked" : "") data-addr />
+                    <span><b>@(a.Receiver)</b> · @Fa.Digits(a.Phone)<br /><small class="muted">@(a.Province)، @(a.City)، @(a.Details)</small></span>
+                </label>
+            }
+            <label class="addr-opt">
+                <input type="radio" name="addressId" value="0" @(Model.AddressId == 0 ? "checked" : "") data-addr />
+                <span><b>آدرس جدید</b></span>
+            </label>
+
+            <div class="new-addr" id="newAddr">
+                <div class="f">@Html.LabelFor(m => m.NewAddress.Receiver)@Html.TextBoxFor(m => m.NewAddress.Receiver)@Html.ValidationMessageFor(m => m.NewAddress.Receiver, "", new { @class = "err-note" })</div>
+                <div class="f">@Html.LabelFor(m => m.NewAddress.Phone)@Html.TextBoxFor(m => m.NewAddress.Phone, new { dir = "ltr", inputmode = "tel" })@Html.ValidationMessageFor(m => m.NewAddress.Phone, "", new { @class = "err-note" })</div>
+                <div class="f2">
+                    <div class="f">@Html.LabelFor(m => m.NewAddress.Province)@Html.TextBoxFor(m => m.NewAddress.Province)@Html.ValidationMessageFor(m => m.NewAddress.Province, "", new { @class = "err-note" })</div>
+                    <div class="f">@Html.LabelFor(m => m.NewAddress.City)@Html.TextBoxFor(m => m.NewAddress.City)@Html.ValidationMessageFor(m => m.NewAddress.City, "", new { @class = "err-note" })</div>
+                </div>
+                <div class="f">@Html.LabelFor(m => m.NewAddress.PostalCode)@Html.TextBoxFor(m => m.NewAddress.PostalCode, new { dir = "ltr", inputmode = "numeric" })@Html.ValidationMessageFor(m => m.NewAddress.PostalCode, "", new { @class = "err-note" })</div>
+                <div class="f">@Html.LabelFor(m => m.NewAddress.Details)@Html.TextAreaFor(m => m.NewAddress.Details, new { rows = 3 })@Html.ValidationMessageFor(m => m.NewAddress.Details, "", new { @class = "err-note" })</div>
+            </div>
+        </section>
+
+        <section class="co-box" id="shipBox">
+            <h2>روش ارسال</h2>
+            @if (Model.CustomOnly)
+            {
+                <div class="flash ok" style="margin:0">☎ هزینه و روش ارسال کالای سفارشی هنگام تماس هماهنگ می‌شود؛ انتخاب شرکت حمل اختیاری است.</div>
+            }
+            else if (Model.IsFree)
+            {
+                <div class="flash ok" style="margin:0">🎁 ارسال سفارش شما رایگان است.</div>
+            }
+            else
+            {
+                <div class="ship-modes">
+                    @if (Model.PrepayEnabled)
+                    {
+                        <label class="addr-opt">
+                            <input type="radio" name="shipMode" value="0" data-shipmode data-cost="@decimal.Round(Model.PrepayFee, 0).ToString("0", System.Globalization.CultureInfo.InvariantCulture)" @(Model.ShipMode == 0 ? "checked" : "") />
+                            <span><b>پیش‌کرایه</b>@(Model.PrepayFee > 0 ? " · " + Fa.Money(Model.PrepayFee) + " تومان" : "")<br /><small class="muted">هزینهٔ ارسال به مبلغ سفارش اضافه و همین‌جا آنلاین پرداخت می‌شود</small></span>
+                        </label>
+                    }
+                    @if (Model.PostpayEnabled)
+                    {
+                        <label class="addr-opt">
+                            <input type="radio" name="shipMode" value="1" data-shipmode data-cost="0" @(Model.ShipMode == 1 ? "checked" : "") />
+                            <span><b>پس‌کرایه</b><br /><small class="muted">هزینهٔ ارسال را هنگام تحویل بسته، مستقیم به شرکت حمل می‌پردازی</small></span>
+                        </label>
+                    }
+                </div>
+            }
+            <div class="f">
+                <label for="carrier">ارسال با@(Model.CustomOnly ? " (اختیاری)" : "")</label>
+                <select id="carrier" name="carrier">
+                    <option value="">انتخاب کن...</option>
+                    @foreach (var c in Model.Carriers) { <option value="@c" @(Model.Carrier == c ? "selected" : "")>@c</option> }
+                    <option value="__other" @(Model.Carrier == "__other" ? "selected" : "")>سایر (در توضیحات بنویس)</option>
+                </select>
+            </div>
+            <div class="f">
+                <label for="shipNote">توضیحات ارسال (اختیاری)</label>
+                <input type="text" id="shipNote" name="shipNote" maxlength="300" value="@Model.ShipNote" placeholder="مثلاً: لطفاً با پست پیشتاز ارسال شود" />
+            </div>
+            <small class="muted">@Model.ShippingInfo</small>
+        </section>
+
+        <section class="co-box">
+            <h2>اقلام سفارش</h2>
+            @foreach (var it in Model.Cart.Items)
+            {
+                <div class="co-line"><span>@(it.Title) × @Fa.Num(it.Quantity)@if (!string.IsNullOrEmpty(it.BodyColor) || !string.IsNullOrEmpty(it.LightColor)) { <br /><small class="muted">@Ghaforv3.Models.ProductOptions.Describe(it.BodyColor, it.LightColor)</small> }</span>@if (it.IsCustom) { <b>@Model.CustomPriceText</b> } else { <b>@Fa.Money(it.Total)</b> }</div>
+            }
+            @if (Model.HasCustom) { <small class="custom-note">@Model.CustomInvoiceText</small> }
+        </section>
+    </div>
+
+    <section class="summary">
+        <div class="sum-row"><span>جمع کالاها</span><b>@Fa.Money(Model.Subtotal) تومان</b></div>
+        <div class="sum-row"><span>هزینهٔ ارسال</span><b id="sumShip">@(Model.IsFree ? "رایگان" : Model.ShipMode == 1 ? "پس‌کرایه (هنگام تحویل)" : (Model.Shipping == 0 ? "رایگان" : Fa.Money(Model.Shipping) + " تومان"))</b></div>
+        @if (Model.HasCustom && !Model.CustomOnly) { <small class="muted">کالای سفارشی در این مبلغ حساب نشده است.</small> }
+        <div class="sum-row total"><span>مبلغ قابل پرداخت</span><b id="sumTotal" data-subtotal="@decimal.Round(Model.Subtotal, 0).ToString("0", System.Globalization.CultureInfo.InvariantCulture)">@Fa.Money(Model.Total) تومان</b></div>
+        <button class="add-btn" type="submit">@(Model.CustomOnly ? "ثبت سفارش ‹" : "پرداخت آنلاین ‹")</button>
+        @if (!Model.CustomOnly) { <small class="muted">موجودی کالاها تا @Fa.Num(Ghaforv3.Helpers.Site.ReserveMinutes) دقیقه برای شما نگه داشته می‌شود.</small> }
+    </section>
+}
