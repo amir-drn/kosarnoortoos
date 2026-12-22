@@ -319,7 +319,6 @@
     <Content Include="Views\Account\Password.cshtml" />
 
     <Content Include="Views\Payment\Demo.cshtml" />
-    <Content Include="Views\Payment\Go.cshtml" />
     <Content Include="Views\Mellat\Go.cshtml" />
 
     <Content Include="Views\Addresses\Index.cshtml" />
